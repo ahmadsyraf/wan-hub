@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-500.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-700.css";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #ffcc08;
+  --color-brand-dark: #e0b300;
+  --color-cream: #fff8dc;
+  --color-ink: #1c1c1c;
+  --color-charcoal: #2b2b2b;
+}
+
+html, body, #root { min-height: 100%; }
+body { @apply bg-cream text-ink antialiased; }
+input, select, textarea { font-size: 16px; } /* avoid iOS zoom on focus */
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }

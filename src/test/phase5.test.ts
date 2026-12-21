@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { freshApi, login, type Api } from './helpers'
+
+const mk = async (api: Api, deadline: string | null = '2026-12-30T10:00:00Z') =>
+  api.createOrder({ customer_id: null, new_customer: { name: 'Cust', phone: '', company: '' }, title: 'Job', needs_design: true, needs_installation: false, deadline, priority: 'normal', notes: '', items: [{ product_category: 'Banner', product: 'B', specs: '', quantity: 1, unit: 'pc', width: null, height: null, size_unit: null, material: '' }] })
+
+describe('data integrity (migration 0011 rules in demo mode)', () => {
+  it('keeps every deadline change, needs a reason, and ignores deadline in updateOrder', async () => {
+    const api = freshApi()
+    await login(api, 'admin')
+    const id = await mk(api)
+    expect((await api.getOrder(id)).original_deadline).toBe('2026-12-30T10:00:00Z')
+    await expect(api.setDeadline(id, '2026-12-31T10:00:00Z', '', '')).rejects.toThrow()
+    await api.setDeadline(id, '2026-12-31T10:00:00Z', 'customer_request', 'asked')
+    await api.updateOrder(id, { title: 'Job 2', ...({ deadline: '2027-01-05T10:00:00Z' } as object) })
+    const d = await api.getOrder(id)
+    expect(d.deadline).toBe('2026-12-31T10:00:00Z')
+    expect(d.original_deadline).toBe('2026-12-30T10:00:00Z')
+    expect(d.deadline_changes).toHaveLength(1)
+  })
+  it('keeps assignment history when someone is removed, and blocks self-assignment by non-managers', async () => {
+    const api = freshApi()
+    await login(api, 'admin')
+    const id = await mk(api)
+    await api.setAssignees(id, 'production', ['u-prod1'])
+    await api.setAssignees(id, 'production', ['u-prod2'])
+    const d = await api.getOrder(id)
+    expect(d.assignment_history).toHaveLength(2)
+    expect(d.assignment_history.find((h) => h.user_id === 'u-prod1')?.removed_at).toBeTruthy()
+    await login(api, 'production1')
+    await expect(api.setAssignees(id, 'production', ['u-prod2', 'u-prod1'])).rejects.toThrow()
+  })
+  it('a design revision needs a reason; an unconfirmed delay stays pending', async () => {
+    const api = freshApi()
+    await login(api, 'admin')
+    const id = await mk(api)
+    await api.changeStatus(id, 'design', '')
+    await api.changeStatus(id, 'awaiting_approval', '')
+    await expect(api.changeStatus(id, 'design', 'redo')).rejects.toThrow()
+    await api.changeStatus(id, 'design', 'redo', { reason: 'customer_change' })
+    const o = await api.getOrder(id)
+    expect(o.events.some((e) => e.reason_code === 'customer_change')).toBe(true)
+    await login(api, 'designer')
+    const did = await api.recordDelay(id, { reason: 'material', note: 'late' })
+    const d = await api.getOrder(id)
+    expect(d.delays.find((x) => x.id === did)?.status).toBe('pending')
+  })
+  it('only the Owner edits lists, and retired entries are kept', async () => {
+    const api = freshApi()
+    await login(api, 'admin')
+    await expect(api.saveLookup({ list: 'complexity', label: 'Huge' })).rejects.toThrow()
+    await login(api, 'owner')
+    const key = await api.saveLookup({ list: 'complexity', label: 'Huge' })
+    await api.saveLookup({ list: 'complexity', key, label: 'Huge', active: false })
+    expect((await api.listLookups()).find((o) => o.key === key)?.active).toBe(false)
+  })
+})

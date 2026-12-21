@@ -1,0 +1,128 @@
+import { useEffect, useState } from 'react'
+import { Avatar, refreshPhotos } from './Avatar'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAuth, useMe } from '../auth/AuthContext'
+import { api } from '../data/api'
+import type { DemoApi } from '../data/demo'
+import { BUILT_PHASE, visibleNav } from '../lib/nav'
+import { ROLE_LABELS } from '../lib/permissions'
+import { Button, Logo, Modal } from './ui'
+
+export function DemoBanner() {
+  const [ask, setAsk] = useState(false)
+  if (api.mode !== 'demo') return null
+  return (
+    <div className="bg-red-600 px-3 py-1.5 text-center text-xs font-semibold text-white">
+      DEMO PREVIEW · MOCK DATA ONLY · not connected to a real database ·{' '}
+      <button className="underline" onClick={() => setAsk(true)}>
+        Reset demo data
+      </button>
+      <Modal open={ask} onClose={() => setAsk(false)} title="Reset demo data?">
+        <div className="space-y-4 text-left text-sm font-normal text-ink">
+          <p>All changes made in this demo go back to the starting mock data, and you are signed out.</p>
+          <div className="flex gap-2">
+            <Button variant="danger" onClick={() => { ;(api as DemoApi).resetDemo(); window.location.reload() }}>Reset</Button>
+            <Button variant="ghost" onClick={() => setAsk(false)}>Cancel</Button>
+          </div>
+        </div>
+      </Modal>
+    </div>
+  )
+}
+
+export function Layout() {
+  const user = useMe()
+  const profile = user.profile
+  const { signOut } = useAuth()
+  const nav = useNavigate()
+  // Photos are per signed-in user: reload them when the user changes.
+  useEffect(() => {
+    void refreshPhotos()
+  }, [profile.id])
+  const items = visibleNav(user.permissions, profile.role)
+  const phase1 = items.filter((i) => i.phase <= BUILT_PHASE)
+  const later = items.filter((i) => i.phase > BUILT_PHASE)
+
+  const linkCls = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? 'bg-brand text-ink' : 'text-white/80 hover:bg-white/10'}`
+
+  // Bottom bar on phones: up to 4 items.
+  const bottom = [{ to: '/', label: 'Home', icon: '🏠' }, ...phase1.filter((i) => !i.ownerOnly).slice(0, 2), { to: '/profile', label: 'Me', icon: '👤' }]
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <DemoBanner />
+      <div className="flex flex-1">
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-ink p-4 md:flex">
+          <Logo light />
+          <nav className="mt-6 flex flex-1 flex-col gap-1 overflow-y-auto">
+            <NavLink to="/" end className={linkCls}>
+              <span>🏠</span>Home
+            </NavLink>
+            {phase1.map((i) => (
+              <NavLink key={i.to} to={i.to} className={linkCls}>
+                <span>{i.icon}</span>
+                {i.label}
+              </NavLink>
+            ))}
+            {later.length > 0 && <div className="mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">Coming later</div>}
+            {later.map((i) => (
+              <NavLink key={i.to} to={i.to} className={linkCls}>
+                <span className="opacity-60">{i.icon}</span>
+                <span className="opacity-60">{i.label}</span>
+              </NavLink>
+            ))}
+          </nav>
+          <NavLink to="/profile" className="mt-4 flex items-center gap-3 rounded-xl bg-white/5 p-3 text-white hover:bg-white/10">
+            <Avatar userId={profile.id} name={profile.full_name} />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold">{profile.full_name}</div>
+              <div className="truncate text-xs text-white/60">
+                {ROLE_LABELS[profile.role]} · {profile.job_title}
+              </div>
+            </div>
+          </NavLink>
+          <button
+            className="mt-2 rounded-xl px-3 py-2 text-left text-sm text-white/70 hover:bg-white/10"
+            onClick={async () => {
+              await signOut()
+              nav('/login')
+            }}
+          >
+            Sign out
+          </button>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-30 flex items-center justify-between bg-ink px-4 py-3 md:hidden">
+            <Logo light />
+            <NavLink to="/profile" aria-label="My profile">
+              <Avatar userId={profile.id} name={profile.full_name} />
+            </NavLink>
+          </header>
+          <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-28 md:p-8 md:pb-8">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid border-t border-black/10 bg-white md:hidden" style={{ gridTemplateColumns: `repeat(${bottom.length}, minmax(0, 1fr))` }}>
+        {bottom.map((b) => (
+          <NavLink
+            key={b.to}
+            to={b.to}
+            end={b.to === '/'}
+            className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${isActive ? 'text-ink' : 'text-black/50'}`}
+          >
+            {({ isActive }) => (
+              <>
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full text-base ${isActive ? 'bg-brand' : ''}`}>{b.icon}</span>
+                {b.label}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  )
+}
