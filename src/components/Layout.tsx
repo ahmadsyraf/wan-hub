@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Avatar, refreshPhotos } from './Avatar'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth, useMe } from '../auth/AuthContext'
@@ -39,6 +39,9 @@ export function Layout() {
   useEffect(() => {
     void refreshPhotos()
   }, [profile.id])
+  // Desktop sidebar can be folded to icons only; the choice is remembered on this device.
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('wan.sidebar') === 'collapsed')
+  const toggle = () => setCollapsed((c) => { localStorage.setItem('wan.sidebar', c ? 'open' : 'collapsed'); return !c })
   const banner = api.mode === 'demo' ? '1.75rem' : '0px'
   const items = visibleNav(user.permissions, profile.role)
   const phase1 = items.filter((i) => i.phase <= BUILT_PHASE)
@@ -55,43 +58,60 @@ export function Layout() {
       <DemoBanner />
       <div className="flex flex-1">
         {/* The demo banner (1.75rem) stays pinned on top, so the sidebar sits below it and fits the rest of the screen: nothing is cut off. */}
-        <aside className="sticky hidden w-64 shrink-0 flex-col bg-ink p-4 md:flex" style={{ top: banner, height: `calc(100vh - ${banner})` }}>
-          <Logo light />
+        <aside className={`sticky hidden shrink-0 flex-col bg-ink p-4 transition-[width] md:flex ${collapsed ? 'w-20' : 'w-64'}`} style={{ top: banner, height: `calc(100vh - ${banner})` }}>
+          <div className={`flex items-center ${collapsed ? 'flex-col gap-3' : 'justify-between'}`}>
+            {collapsed ? <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-lg font-bold text-ink">W</div> : <Logo light />}
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!collapsed}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/70 hover:bg-white/10"
+            >
+              {collapsed ? '»' : '«'}
+            </button>
+          </div>
           <nav className="mt-6 flex flex-1 flex-col gap-1 overflow-y-auto">
-            <NavLink to="/" end className={linkCls}>
-              <span>🏠</span>Home
+            <NavLink to="/" end className={linkCls} title="Home">
+              <span>🏠</span>
+              {!collapsed && 'Home'}
             </NavLink>
             {phase1.map((i) => (
-              <NavLink key={i.to} to={i.to} className={linkCls}>
+              <NavLink key={i.to} to={i.to} className={linkCls} title={i.label}>
                 <span>{i.icon}</span>
-                {i.label}
+                {!collapsed && i.label}
               </NavLink>
             ))}
-            {later.length > 0 && <div className="mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">Coming later</div>}
+            {later.length > 0 && !collapsed && <div className="mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">Coming later</div>}
             {later.map((i) => (
-              <NavLink key={i.to} to={i.to} className={linkCls}>
+              <NavLink key={i.to} to={i.to} className={linkCls} title={i.label}>
                 <span className="opacity-60">{i.icon}</span>
-                <span className="opacity-60">{i.label}</span>
+                {!collapsed && <span className="opacity-60">{i.label}</span>}
               </NavLink>
             ))}
           </nav>
-          <NavLink to="/profile" className="mt-4 flex items-center gap-3 rounded-xl bg-white/5 p-3 text-white hover:bg-white/10">
+          <NavLink to="/profile" title={profile.full_name} className={`mt-4 flex items-center gap-3 rounded-xl bg-white/5 p-3 text-white hover:bg-white/10 ${collapsed ? 'justify-center' : ''}`}>
             <Avatar userId={profile.id} name={profile.full_name} />
-            <div className="min-w-0">
-              <div className="truncate text-sm font-semibold">{profile.full_name}</div>
-              <div className="truncate text-xs text-white/60">
-                {ROLE_LABELS[profile.role]} · {profile.job_title}
+            {!collapsed && (
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold">{profile.full_name}</div>
+                <div className="truncate text-xs text-white/60">
+                  {ROLE_LABELS[profile.role]} · {profile.job_title}
+                </div>
               </div>
-            </div>
+            )}
           </NavLink>
           <button
-            className="mt-2 rounded-xl px-3 py-2 text-left text-sm text-white/70 hover:bg-white/10"
+            aria-label="Sign out"
+            title="Sign out"
+            className={`mt-2 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10 ${collapsed ? 'text-center' : 'text-left'}`}
             onClick={async () => {
               await signOut()
               nav('/login')
             }}
           >
-            Sign out
+            {collapsed ? '⎋' : 'Sign out'}
           </button>
         </aside>
 
@@ -128,3 +148,4 @@ export function Layout() {
     </div>
   )
 }
+
