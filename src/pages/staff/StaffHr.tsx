@@ -3,7 +3,13 @@
 import { DatePicker } from '../../components/DatePicker'
 import { useEffect, useState } from 'react'
 import { scheduleSettings } from '../../components/ScheduleDateTime'
-import { Button, Card, Empty, ErrorBox, Field, Input, Pill, Select } from '../../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardAction, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Badge } from '@/components/ui/badge'
+import { Empty, EmptyDescription } from '@/components/ui/empty'
+import { Field, ErrorBox } from '@/components/app'
 import { api } from '../../data/api'
 import { daysBetween, klDay, LEAVE_PAID, LEAVE_TYPES, leaveWorkingDays, type LeaveType } from '../../lib/attendance'
 import { formatDate } from '../../lib/format'
@@ -53,44 +59,44 @@ function EmploymentCard({ userId, isOwner }: { userId: string; isOwner: boolean 
   const set = (p: Partial<StaffDetails>) => setD({ ...d, ...p })
   if (!isOwner)
     return (
-      <Card title="Employment">
+      <Card><CardHeader><CardTitle>Employment</CardTitle></CardHeader><CardContent>
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           {[['Employee ID', d.employee_no || '–'], ['Status', EMPLOYMENT_STATUS[d.employment_status]], ['Supervisor', (names.data ?? []).find((n) => n.id === d.supervisor_id)?.full_name ?? '–'], ['Last working day', d.end_date ? formatDate(`${d.end_date}T00:00:00+08:00`) : '–'], ['Start date', d.start_date ? formatDate(`${d.start_date}T00:00:00+08:00`) : '–'], ['Type', EMPLOYMENT_TYPES[d.employment_type]], ['Emergency contact', d.emergency_contact_name || '–'], ['Emergency phone', d.emergency_contact_phone || '–'], ['IC number', d.ic_no || '–'], ['Bank', d.bank_name || '–'], ['Account number', d.bank_account_no || '–']].map(([k, v]) => (
-            <div key={k}><dt className="text-xs font-semibold uppercase text-black/50">{k}</dt><dd>{v}</dd></div>
+            <div key={k}><dt className="text-xs font-semibold uppercase text-foreground/50">{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
-      </Card>
+      </CardContent></Card>
     )
   return (
-    <Card title="Employment">
+    <Card><CardHeader><CardTitle>Employment</CardTitle></CardHeader><CardContent>
       <div className="grid gap-3 sm:grid-cols-4">
         <Field label="Employee ID" hint="Unique, e.g. WAN-001"><Input value={d.employee_no} maxLength={20} onChange={(e) => set({ employee_no: e.target.value.trim() })} /></Field>
         <Field label="Status">
-          <Select value={d.employment_status} onChange={(e) => set({ employment_status: e.target.value as EmploymentStatus })}>
+          <NativeSelect value={d.employment_status} onChange={(e) => set({ employment_status: e.target.value as EmploymentStatus })}>
             {Object.entries(EMPLOYMENT_STATUS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </Select>
+          </NativeSelect>
         </Field>
         <Field label="Supervisor">
-          <Select value={d.supervisor_id ?? ''} onChange={(e) => set({ supervisor_id: e.target.value || null })}>
+          <NativeSelect value={d.supervisor_id ?? ''} onChange={(e) => set({ supervisor_id: e.target.value || null })}>
             <option value="">–</option>
             {(names.data ?? []).filter((n) => n.id !== userId && n.active).map((n) => <option key={n.id} value={n.id}>{n.full_name}</option>)}
-          </Select>
+          </NativeSelect>
         </Field>
         <Field label="Last working day" hint="Needed for resigned or terminated"><DatePicker allowClosed value={d.end_date ?? ''} onChange={(v) => set({ end_date: v || null })} /></Field>
         <Field label="Start date"><DatePicker value={d.start_date ?? ''} onChange={(v) => set({ start_date: v || null })} /></Field>
         <Field label="Type">
-          <Select value={d.employment_type} onChange={(e) => set({ employment_type: e.target.value as EmploymentType })}>
+          <NativeSelect value={d.employment_type} onChange={(e) => set({ employment_type: e.target.value as EmploymentType })}>
             {Object.entries(EMPLOYMENT_TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </Select>
+          </NativeSelect>
         </Field>
         <Field label="Emergency contact"><Input value={d.emergency_contact_name} onChange={(e) => set({ emergency_contact_name: e.target.value })} /></Field>
         <Field label="Emergency phone"><Input type="tel" value={d.emergency_contact_phone} onChange={(e) => set({ emergency_contact_phone: e.target.value })} /></Field>
         <Field label="IC number"><Input value={d.ic_no} placeholder="e.g. 900101-14-5678" onChange={(e) => set({ ic_no: e.target.value })} /></Field>
         <Field label="Bank (for salary)">
-          <Select value={d.bank_name} onChange={(e) => set({ bank_name: e.target.value })}>
+          <NativeSelect value={d.bank_name} onChange={(e) => set({ bank_name: e.target.value })}>
             <option value="">–</option>
             {BANKS.map((b) => <option key={b.name} value={b.name}>{b.name}</option>)}
-          </Select>
+          </NativeSelect>
         </Field>
         <Field label="Account number"><Input inputMode="numeric" value={d.bank_account_no} onChange={(e) => set({ bank_account_no: e.target.value })} /></Field>
       </div>
@@ -98,7 +104,7 @@ function EmploymentCard({ userId, isOwner }: { userId: string; isOwner: boolean 
         <Button variant="dark" busy={act.busy} onClick={() => void act.run(() => api.saveStaffDetails(d)).then(() => reload())}>Save</Button>
         <ErrorBox error={act.error} />
       </div>
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -121,9 +127,9 @@ export function LeaveBalance({ userId, isOwner }: { userId: string; isOwner: boo
   const types = Object.keys(LEAVE_TYPES) as LeaveType[]
   const shown = types.filter((t) => isOwner || (ent.data ?? []).some((e) => e.leave_type === t) || used(t, 'approved') || used(t, 'pending'))
   return (
-    <Card title={`Leave balance ${year}`} action={<Input className="w-24" type="number" value={year} onChange={(e) => setYear(Number(e.target.value) || year)} />}>
-      {!shown.length ? <Empty>No leave entitlement set{isOwner ? '' : ' yet. Ask the Owner'}.</Empty> : (
-        <div className="divide-y divide-black/5 text-sm">
+    <Card><CardHeader><CardTitle>{`Leave balance ${year}`}</CardTitle><CardAction>{<Input className="w-24" type="number" value={year} onChange={(e) => setYear(Number(e.target.value) || year)} />}</CardAction></CardHeader><CardContent>
+      {!shown.length ? <Empty><EmptyDescription>No leave entitlement set{isOwner ? '' : ' yet. Ask the Owner'}.</EmptyDescription></Empty> : (
+        <div className="divide-y divide-foreground/5 text-sm">
           {shown.map((t) => {
             const e = (ent.data ?? []).find((x) => x.leave_type === t)
             const u = used(t, 'approved')
@@ -132,10 +138,10 @@ export function LeaveBalance({ userId, isOwner }: { userId: string; isOwner: boo
               <div key={t} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div>
                   <div className="font-semibold">{LEAVE_TYPES[t]}</div>
-                  <div className="text-xs text-black/50">used {u}{p ? ` · ${p} pending` : ''}{LEAVE_PAID[t] ? (e ? ` of ${e.days}` : ' · no entitlement set') : ' · deducted from salary'}</div>
+                  <div className="text-xs text-foreground/50">used {u}{p ? ` · ${p} pending` : ''}{LEAVE_PAID[t] ? (e ? ` of ${e.days}` : ' · no entitlement set') : ' · deducted from salary'}</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  {e && <Pill tone={e.days - u < 0 ? 'red' : 'green'}>{e.days - u} left</Pill>}
+                  {e && <Badge variant={e.days - u < 0 ? 'red' : 'green'}>{e.days - u} left</Badge>}
                   {isOwner && LEAVE_PAID[t] && (
                     <>
                       <Input className="w-20" type="number" min={0} step={0.5} placeholder="days" value={editing[t] ?? (e ? String(e.days) : '')} onChange={(x) => setEditing({ ...editing, [t]: x.target.value })} />
@@ -148,9 +154,9 @@ export function LeaveBalance({ userId, isOwner }: { userId: string; isOwner: boo
           })}
         </div>
       )}
-      <p className="mt-2 text-xs text-black/50">Counted in working days (Fridays and public holidays not counted). The Owner sets annual and medical leave days for each person; there is no default. Emergency and unpaid leave have no balance.</p>
+      <p className="mt-2 text-xs text-foreground/50">Counted in working days (Fridays and public holidays not counted). The Owner sets annual and medical leave days for each person; there is no default. Emergency and unpaid leave have no balance.</p>
       <ErrorBox error={act.error} />
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -159,13 +165,13 @@ function TrainingCard({ userId, isOwner }: { userId: string; isOwner: boolean })
   const [t, setT] = useState({ title: '', training_date: '' })
   const act = useAction()
   return (
-    <Card title="Training">
-      {!training.data?.length ? <Empty>No training recorded.</Empty> : (
-        <div className="divide-y divide-black/5 text-sm">
+    <Card><CardHeader><CardTitle>Training</CardTitle></CardHeader><CardContent>
+      {!training.data?.length ? <Empty><EmptyDescription>No training recorded.</EmptyDescription></Empty> : (
+        <div className="divide-y divide-foreground/5 text-sm">
           {training.data.map((x) => (
             <div key={x.id} className="flex items-center justify-between gap-2 py-1.5">
               <span>{x.title}</span>
-              <span className="flex items-center gap-2 text-black/60">{formatDate(`${x.training_date}T00:00:00+08:00`)}{isOwner && <button className="text-xs underline" onClick={() => void act.run(() => api.deleteTraining(x.id)).then(() => training.reload())}>remove</button>}</span>
+              <span className="flex items-center gap-2 text-foreground/60">{formatDate(`${x.training_date}T00:00:00+08:00`)}{isOwner && <Button variant="link" size="inline" className="text-xs" onClick={() => void act.run(() => api.deleteTraining(x.id)).then(() => training.reload())}>remove</Button>}</span>
             </div>
           ))}
         </div>
@@ -178,7 +184,7 @@ function TrainingCard({ userId, isOwner }: { userId: string; isOwner: boolean })
         </div>
       )}
       <ErrorBox error={act.error} />
-    </Card>
+    </CardContent></Card>
   )
 }
 function PerformanceCard({ userId }: { userId: string }) {
@@ -188,26 +194,26 @@ function PerformanceCard({ userId }: { userId: string }) {
   const { data, error } = useAsync(() => api.getStaffPerformance(from, to), [from, to])
   const rows = (data ?? []).filter((r) => r.user_id === userId)
   return (
-    <Card title="Work record" action={<DatePicker allowClosed className="w-60" label="From" value={from} max={to} onChange={(v) => setFrom(v || from)} />}>
+    <Card><CardHeader><CardTitle>Work record</CardTitle><CardAction>{<DatePicker allowClosed className="w-60" label="From" value={from} max={to} onChange={(v) => setFrom(v || from)} />}</CardAction></CardHeader><CardContent>
       <ErrorBox error={error} />
-      {!rows.length ? <Empty>No completed jobs in this period.</Empty> : (
+      {!rows.length ? <Empty><EmptyDescription>No completed jobs in this period.</EmptyDescription></Empty> : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase text-black/50">
+              <tr className="text-left text-xs uppercase text-foreground/50">
                 <th className="py-2">Job type</th><th>Completed</th><th>On time</th><th>Late (customer)</th><th>Late (outside cause)</th><th>Late (other)</th><th>Taken off job</th><th>Steps done</th><th>Design errors</th><th>Confirmed issues</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-black/5">
+            <tbody className="divide-y divide-foreground/5">
               {rows.map((r) => (
                 <tr key={r.job_type}>
                   <td className="py-2 font-semibold">{JOB_LABEL[r.job_type]}</td>
                   <td>{r.completed}</td>
                   <td>{r.on_time}</td>
-                  <td className="text-black/50">{r.late_customer}</td>
-                  <td className="text-black/50">{r.late_external}</td>
+                  <td className="text-foreground/50">{r.late_customer}</td>
+                  <td className="text-foreground/50">{r.late_external}</td>
                   <td>{r.late_other}</td>
-                  <td className="text-black/50">{r.moved_off}</td>
+                  <td className="text-foreground/50">{r.moved_off}</td>
                   <td>{r.job_type === 'production' ? r.steps_done : '–'}</td>
                   <td>{r.job_type === 'design' ? r.revisions_own_error : '–'}</td>
                   <td>{r.issues_confirmed}</td>
@@ -217,8 +223,8 @@ function PerformanceCard({ userId }: { userId: string }) {
           </table>
         </div>
       )}
-      <p className="mt-2 text-xs text-black/50">A factual record, not a score. Only delays the Owner or Admin confirmed are used. Jobs late because of the customer or another outside cause, and jobs the person was taken off before completion, are shown apart and do not count against them. Job counts do not show how complex each job was, so do not compare people on numbers alone.</p>
-    </Card>
+      <p className="mt-2 text-xs text-foreground/50">A factual record, not a score. Only delays the Owner or Admin confirmed are used. Jobs late because of the customer or another outside cause, and jobs the person was taken off before completion, are shown apart and do not count against them. Job counts do not show how complex each job was, so do not compare people on numbers alone.</p>
+    </CardContent></Card>
   )
 }
 

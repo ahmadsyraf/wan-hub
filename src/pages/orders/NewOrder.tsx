@@ -1,7 +1,14 @@
 import { ScheduleDateTime } from '../../components/ScheduleDateTime'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, ErrorBox, Field, Input, PageHeader, Select, Textarea, Toggle } from '../../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import { Field, ErrorBox, PageHeader } from '@/components/app'
 import { api } from '../../data/api'
 import { fromLocalInput } from '../../lib/format'
 import { SIZE_UNITS, type Customer, type OrderItem, type Priority, type SizeUnit } from '../../lib/types'
@@ -21,11 +28,11 @@ export function ItemsEditor({ items, onChange }: { items: ItemDraft[]; onChange:
   return (
     <div className="space-y-3">
       {items.map((it, i) => (
-        <div key={i} className="grid grid-cols-2 gap-2 rounded-xl bg-black/[0.03] p-3 sm:grid-cols-6">
+        <div key={i} className="grid grid-cols-2 gap-2 rounded-xl bg-foreground/[0.03] p-3 sm:grid-cols-6">
           <Field label="Category">
-            <Select value={it.product_category} onChange={(e) => set(i, { product_category: e.target.value })}>
+            <NativeSelect value={it.product_category} onChange={(e) => set(i, { product_category: e.target.value })}>
               {[...cats, ...(cats.includes(it.product_category) ? [] : [it.product_category])].map((c) => <option key={c}>{c}</option>)}
-            </Select>
+            </NativeSelect>
           </Field>
           <div className="sm:col-span-2">
             <Field label="Product">
@@ -50,10 +57,10 @@ export function ItemsEditor({ items, onChange }: { items: ItemDraft[]; onChange:
             <Input type="number" min={0} step="any" value={it.height ?? ''} onChange={(e) => set(i, { height: e.target.value ? Number(e.target.value) : null })} />
           </Field>
           <Field label="Size unit">
-            <Select value={it.size_unit ?? ''} onChange={(e) => set(i, { size_unit: (e.target.value || null) as SizeUnit | null })}>
+            <NativeSelect value={it.size_unit ?? ''} onChange={(e) => set(i, { size_unit: (e.target.value || null) as SizeUnit | null })}>
               <option value="">–</option>
               {SIZE_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
-            </Select>
+            </NativeSelect>
           </Field>
           <div className="col-span-2 sm:col-span-3">
             <Field label="Material">
@@ -120,12 +127,12 @@ export default function NewOrder() {
   return (
     <div className="space-y-4">
       <PageHeader title="New Order" subtitle="Selling price is entered on the order page after saving." />
-      <Card title="Customer">
+      <Card><CardHeader><CardTitle>Customer</CardTitle></CardHeader><CardContent>
         {customer ? (
           <div className="flex items-center justify-between rounded-xl bg-brand/20 p-3">
             <div>
               <div className="font-semibold">{customer.name}</div>
-              <div className="text-xs text-black/60">{[customer.phone, customer.company].filter(Boolean).join(' · ')}</div>
+              <div className="text-xs text-foreground/60">{[customer.phone, customer.company].filter(Boolean).join(' · ')}</div>
             </div>
             <Button variant="ghost" onClick={() => setCustomer(null)}>Change</Button>
           </div>
@@ -139,48 +146,48 @@ export default function NewOrder() {
         ) : (
           <div className="space-y-2">
             <Input type="search" placeholder="Search customer by name or phone" value={custQ} onChange={(e) => setCustQ(e.target.value)} />
-            <div className="max-h-56 divide-y divide-black/5 overflow-y-auto">
+            <div className="max-h-56 divide-y divide-foreground/5 overflow-y-auto">
               {customers.slice(0, 20).map((c) => (
-                <button key={c.id} className="block w-full px-2 py-2 text-left hover:bg-black/5" onClick={() => setCustomer(c)}>
+                <button key={c.id} className="block w-full px-2 py-2 text-left hover:bg-foreground/5" onClick={() => setCustomer(c)}>
                   <div className="text-sm font-semibold">{c.name}</div>
-                  <div className="text-xs text-black/60">{[c.phone, c.company].filter(Boolean).join(' · ')}</div>
+                  <div className="text-xs text-foreground/60">{[c.phone, c.company].filter(Boolean).join(' · ')}</div>
                 </button>
               ))}
             </div>
             <Button variant="outline" onClick={() => setNewCust({ name: custQ, phone: '', company: '' })}>+ New customer</Button>
           </div>
         )}
-      </Card>
+      </CardContent></Card>
 
-      <Card title="Job">
+      <Card><CardHeader><CardTitle>Job</CardTitle></CardHeader><CardContent>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Field label="Order title *"><Input value={title} placeholder="e.g. Shop front signboard" onChange={(e) => setTitle(e.target.value)} /></Field>
           </div>
           <ScheduleDateTime label="Deadline (Malaysia time)" value={deadline} onChange={setDeadline} kinds={['printing', 'operating']} defaultTime="last" />
           <Field label="Priority">
-            <Select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
+            <NativeSelect value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
               <option value="normal">Normal</option>
               <option value="urgent">Urgent</option>
-            </Select>
+            </NativeSelect>
           </Field>
           <Field label="Job complexity">
-            <Select value={complexity} onChange={(e) => setComplexity(e.target.value)}>
+            <NativeSelect value={complexity} onChange={(e) => setComplexity(e.target.value)}>
               <option value="">Not set</option>
               {(lk ? activeOf(lk, 'complexity') : []).map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-            </Select>
+            </NativeSelect>
           </Field>
-          <Toggle label="Needs design" checked={needsDesign} onChange={setNeedsDesign} />
-          <Toggle label="Needs installation" checked={needsInstall} onChange={setNeedsInstall} />
+          <Label className="min-h-11 gap-3 font-normal"><Switch checked={needsDesign} onCheckedChange={setNeedsDesign} />Needs design</Label>
+          <Label className="min-h-11 gap-3 font-normal"><Switch checked={needsInstall} onCheckedChange={setNeedsInstall} />Needs installation</Label>
           <div className="sm:col-span-2">
             <Field label="Notes"><Textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
           </div>
         </div>
-      </Card>
+      </CardContent></Card>
 
-      <Card title="Items">
+      <Card><CardHeader><CardTitle>Items</CardTitle></CardHeader><CardContent>
         <ItemsEditor items={items} onChange={setItems} />
-      </Card>
+      </CardContent></Card>
 
       <ErrorBox error={error} />
       <div className="flex gap-2">

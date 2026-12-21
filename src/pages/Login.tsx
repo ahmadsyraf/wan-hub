@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { DemoBanner } from '../components/Layout'
-import { Button, ErrorBox, Field, Input, Logo } from '../components/ui'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Field, ErrorBox, Logo } from '@/components/app'
 import { api } from '../data/api'
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../data/seed'
 import { ROLE_LABELS } from '../lib/permissions'
@@ -33,7 +35,7 @@ export default function Login() {
             <Logo light />
           </div>
           <form
-            className="space-y-4 rounded-2xl bg-white p-6 shadow-xl"
+            className="space-y-4 rounded-2xl bg-card p-6 shadow-xl"
             onSubmit={(e) => {
               e.preventDefault()
               void go(email, password)
@@ -50,7 +52,7 @@ export default function Login() {
             <Button className="w-full" busy={busy} type="submit">
               Sign in
             </Button>
-            <p className="text-center text-xs text-black/50">No account? Ask the Owner to create one for you.</p>
+            <p className="text-center text-xs text-foreground/50">No account? Ask the Owner to create one for you.</p>
           </form>
 
           {api.mode === 'demo' && (

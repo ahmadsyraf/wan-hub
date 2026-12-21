@@ -2,7 +2,7 @@
 // The camera stops as soon as a code is read, or when the scanner closes.
 import jsQR from 'jsqr'
 import { useEffect, useRef, useState } from 'react'
-import { Button } from './ui'
+import { Button } from '@/components/ui/button'
 
 export function QrScanner({ onResult, onCancel, demoToken }: { onResult: (text: string) => void; onCancel: () => void; demoToken?: string | null }) {
   const video = useRef<HTMLVideoElement>(null)
@@ -79,7 +79,7 @@ export function QrScanner({ onResult, onCancel, demoToken }: { onResult: (text: 
         <video ref={video} muted playsInline className="aspect-square w-full object-cover" />
         <div className="pointer-events-none absolute inset-[18%] rounded-2xl border-4 border-brand" />
       </div>
-      {error ? <p className="text-sm text-red-700">{error}</p> : <p className="text-center text-sm text-black/60">Point the camera at the office QR poster.</p>}
+      {error ? <p className="text-sm text-red-700">{error}</p> : <p className="text-center text-sm text-foreground/60">Point the camera at the office QR poster.</p>}
       <div className="flex flex-wrap gap-2">
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
         {demoToken !== undefined && (

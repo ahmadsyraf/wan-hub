@@ -4,7 +4,10 @@ import { isIdLogin, loginLabel } from '../lib/loginId'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth, useMe } from '../auth/AuthContext'
 import { InstallPrompt } from '../components/InstallPrompt'
-import { Button, Card, ErrorBox, Field, Input, PageHeader } from '../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Field, ErrorBox, PageHeader } from '@/components/app'
 import { api } from '../data/api'
 import { NAV } from '../lib/nav'
 import { ROLE_LABELS } from '../lib/permissions'
@@ -17,18 +20,18 @@ export function CalculatorPage() {
   return (
     <div>
       <PageHeader title="Price Calculator" subtitle="Banner · Sticker · Board · Signboard" />
-      <Card>
+      <Card><CardContent>
         <div className="py-10 text-center">
           <div className="text-5xl">🧮</div>
           <h2 className="mt-3 text-lg font-semibold">Calculator coming soon</h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-black/60">
+          <p className="mx-auto mt-1 max-w-md text-sm text-foreground/60">
             The existing WAN ADVERTISING calculator will be moved here by the developer, with all current pricing rules unchanged. Until then, use the current calculator.
           </p>
           <a href="https://calculator.wanadvertising.com" target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold">
             Open current calculator ↗
           </a>
         </div>
-      </Card>
+      </CardContent></Card>
     </div>
   )
 }
@@ -38,42 +41,42 @@ export function ComingSoon({ path }: { path: string }) {
   return (
     <div>
       <PageHeader title={n?.label ?? 'Coming soon'} />
-      <Card>
+      <Card><CardContent>
         <div className="py-10 text-center">
           <div className="text-5xl">{n?.icon ?? '🚧'}</div>
           <h2 className="mt-3 text-lg font-semibold">Coming in Phase {n?.phase ?? '?'}</h2>
-          <p className="mt-1 text-sm text-black/60">{n?.description}</p>
+          <p className="mt-1 text-sm text-foreground/60">{n?.description}</p>
         </div>
-      </Card>
+      </CardContent></Card>
     </div>
   )
 }
 
 export function NoAccess() {
   return (
-    <Card>
+    <Card><CardContent>
       <div className="py-10 text-center">
         <div className="text-5xl">🔒</div>
         <h2 className="mt-3 text-lg font-semibold">No access</h2>
-        <p className="mt-1 text-sm text-black/60">You don’t have permission to open this page. Ask the Owner if you need access.</p>
+        <p className="mt-1 text-sm text-foreground/60">You don’t have permission to open this page. Ask the Owner if you need access.</p>
         <Link to="/" className="mt-4 inline-block text-sm font-semibold underline">
           Back to Home
         </Link>
       </div>
-    </Card>
+    </CardContent></Card>
   )
 }
 
 export function NotFound() {
   return (
-    <Card>
+    <Card><CardContent>
       <div className="py-10 text-center">
         <h2 className="text-lg font-semibold">Page not found</h2>
         <Link to="/" className="mt-4 inline-block text-sm font-semibold underline">
           Back to Home
         </Link>
       </div>
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -89,10 +92,10 @@ export function ProfilePage() {
     <div className="space-y-4">
       <PageHeader title="My Profile" />
       <InstallPrompt />
-      <Card title="Photo">
+      <Card><CardHeader><CardTitle>Photo</CardTitle></CardHeader><CardContent>
         <PhotoEditor userId={p.id} name={p.full_name} />
-      </Card>
-      <Card>
+      </CardContent></Card>
+      <Card><CardContent>
         <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           {[
             ['Name', p.full_name],
@@ -103,25 +106,25 @@ export function ProfilePage() {
             ['Job title', p.job_title || '–'],
           ].map(([k, v]) => (
             <div key={k}>
-              <dt className="text-xs font-semibold uppercase text-black/50">{k}</dt>
+              <dt className="text-xs font-semibold uppercase text-foreground/50">{k}</dt>
               <dd>{v}</dd>
             </div>
           ))}
         </dl>
-      </Card>
+      </CardContent></Card>
       {p.role !== 'owner' && <StaffHr userId={p.id} isOwner={false} role={p.role} />}
       {p.role === 'owner' && (
-        <Card title="Settings">
+        <Card><CardHeader><CardTitle>Settings</CardTitle></CardHeader><CardContent>
           <div className="flex flex-wrap gap-2">
-            <Link className="rounded-xl bg-black/5 px-3 py-2 text-sm font-semibold" to="/settings/users">Users</Link>
-            <Link className="rounded-xl bg-black/5 px-3 py-2 text-sm font-semibold" to="/settings/permissions">Permissions</Link>
-            <Link className="rounded-xl bg-black/5 px-3 py-2 text-sm font-semibold" to="/settings/displays">Displays</Link>
-            <Link className="rounded-xl bg-black/5 px-3 py-2 text-sm font-semibold" to="/settings/schedule">Schedule</Link>
-            <Link className="rounded-xl bg-black/5 px-3 py-2 text-sm font-semibold" to="/settings/audit">Audit log</Link>
+            <Link className="rounded-xl bg-foreground/5 px-3 py-2 text-sm font-semibold" to="/settings/users">Users</Link>
+            <Link className="rounded-xl bg-foreground/5 px-3 py-2 text-sm font-semibold" to="/settings/permissions">Permissions</Link>
+            <Link className="rounded-xl bg-foreground/5 px-3 py-2 text-sm font-semibold" to="/settings/displays">Displays</Link>
+            <Link className="rounded-xl bg-foreground/5 px-3 py-2 text-sm font-semibold" to="/settings/schedule">Schedule</Link>
+            <Link className="rounded-xl bg-foreground/5 px-3 py-2 text-sm font-semibold" to="/settings/audit">Audit log</Link>
           </div>
-        </Card>
+        </CardContent></Card>
       )}
-      <Card title="Change password">
+      <Card><CardHeader><CardTitle>Change password</CardTitle></CardHeader><CardContent>
         <form
           className="flex flex-col gap-3 sm:flex-row sm:items-end"
           onSubmit={(e) => {
@@ -143,15 +146,11 @@ export function ProfilePage() {
         </form>
         <div className="mt-2"><ErrorBox error={error} /></div>
         {done && <p className="mt-2 text-sm text-green-700">Password changed.</p>}
-      </Card>
-      <Button
-        variant="outline"
-        className="w-full sm:w-auto"
-        onClick={async () => {
+      </CardContent></Card>
+      <Button variant="outline" className="w-full sm:w-auto" onClick={async () => {
           await signOut()
           nav('/login')
-        }}
-      >
+        }}>
         Sign out
       </Button>
     </div>

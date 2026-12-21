@@ -6,7 +6,23 @@ import { api } from '../data/api'
 import type { DemoApi } from '../data/demo'
 import { BUILT_PHASE, visibleNav } from '../lib/nav'
 import { ROLE_LABELS } from '../lib/permissions'
-import { Button, Logo, Modal } from './ui'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Logo } from '@/components/app'
+import { MoonIcon, SunIcon } from 'lucide-react'
+import { useTheme } from '../lib/theme'
+
+/** Light/dark switch for the dark sidebar and phone header. */
+function ThemeButton({ label }: { label?: boolean }) {
+  const { dark, toggle } = useTheme()
+  const text = dark ? 'Light mode' : 'Dark mode'
+  return (
+    <button type="button" onClick={toggle} aria-label={text} title={text} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm text-white/70 hover:bg-white/10">
+      {dark ? <SunIcon className="size-4" /> : <MoonIcon className="size-4" />}
+      {label && text}
+    </button>
+  )
+}
 
 export function DemoBanner() {
   const [ask, setAsk] = useState(false)
@@ -17,15 +33,15 @@ export function DemoBanner() {
       <button className="underline" onClick={() => setAsk(true)}>
         Reset demo data
       </button>
-      <Modal open={ask} onClose={() => setAsk(false)} title="Reset demo data?">
-        <div className="space-y-4 text-left text-sm font-normal text-ink">
+      <Dialog open={ask} onOpenChange={(o) => { if (!o) setAsk(false) }}><DialogContent><DialogHeader><DialogTitle>Reset demo data?</DialogTitle></DialogHeader>
+        <div className="space-y-4 text-left text-sm font-normal text-foreground">
           <p>All changes made in this demo go back to the starting mock data, and you are signed out.</p>
           <div className="flex gap-2">
-            <Button variant="danger" onClick={() => { ;(api as DemoApi).resetDemo(); window.location.reload() }}>Reset</Button>
+            <Button variant="destructive" onClick={() => { ;(api as DemoApi).resetDemo(); window.location.reload() }}>Reset</Button>
             <Button variant="ghost" onClick={() => setAsk(false)}>Cancel</Button>
           </div>
         </div>
-      </Modal>
+      </DialogContent></Dialog>
     </div>
   )
 }
@@ -102,6 +118,7 @@ export function Layout() {
               </div>
             )}
           </NavLink>
+          <ThemeButton label={!collapsed} />
           <button
             aria-label="Sign out"
             title="Sign out"
@@ -118,9 +135,12 @@ export function Layout() {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky z-30 flex items-center justify-between bg-ink px-4 py-3 md:hidden" style={{ top: banner }}>
             <Logo light />
-            <NavLink to="/profile" aria-label="My profile">
-              <Avatar userId={profile.id} name={profile.full_name} />
-            </NavLink>
+            <div className="flex items-center gap-1">
+              <ThemeButton />
+              <NavLink to="/profile" aria-label="My profile">
+                <Avatar userId={profile.id} name={profile.full_name} />
+              </NavLink>
+            </div>
           </header>
           <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-28 md:p-8 md:pb-8">
             <Outlet />
@@ -128,13 +148,13 @@ export function Layout() {
         </div>
       </div>
 
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid border-t border-black/10 bg-white md:hidden" style={{ gridTemplateColumns: `repeat(${bottom.length}, minmax(0, 1fr))` }}>
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid border-t border-foreground/10 bg-card md:hidden" style={{ gridTemplateColumns: `repeat(${bottom.length}, minmax(0, 1fr))` }}>
         {bottom.map((b) => (
           <NavLink
             key={b.to}
             to={b.to}
             end={b.to === '/'}
-            className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${isActive ? 'text-ink' : 'text-black/50'}`}
+            className={({ isActive }) => `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${isActive ? 'text-foreground' : 'text-foreground/50'}`}
           >
             {({ isActive }) => (
               <>

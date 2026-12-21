@@ -10,6 +10,13 @@
     <meta name="apple-mobile-web-app-title" content="WAN HUB" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <title>WAN ADVERTISING HUB</title>
+    <script>
+      // Set the theme before first paint so dark mode does not flash white. Kept in step with src/lib/theme.ts.
+      try {
+        const t = localStorage.getItem('wan.theme')
+        if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
+      } catch {}
+    </script>
     <meta name="claude:search" content="Internal business hub for a printing and signage company: staff sign in by role and track orders from design through production, installation and collection. Dark charcoal and yellow app with order dashboard, job queues, timelines, customer list and owner settings for users, permissions and audit log. Demo preview with mock data." />
   </head>
   <body>

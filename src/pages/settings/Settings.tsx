@@ -4,7 +4,16 @@ import { isIdLogin, loginLabel } from '../../lib/loginId'
 import { DatePicker } from '../../components/DatePicker'
 import { Link, NavLink, Outlet, useHref } from 'react-router-dom'
 import { useAuth, useMe } from '../../auth/AuthContext'
-import { Button, Card, Empty, ErrorBox, Field, Input, Modal, PageHeader, Pill, Select, Spinner, Toggle } from '../../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardAction, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Empty, EmptyDescription } from '@/components/ui/empty'
+import { Field, ErrorBox, Loading, PageHeader } from '@/components/app'
 import { api } from '../../data/api'
 import { formatDateTime } from '../../lib/format'
 import { LEVELS, levelRank, MODULE_INFO, MODULES, ROLE_LABELS, ROLES, roleCap, type Level, type Module, type Role } from '../../lib/permissions'
@@ -28,7 +37,7 @@ export function SettingsLayout() {
       <PageHeader title="Settings" subtitle="Owner only" />
       <div className="mb-4 flex gap-2 overflow-x-auto">
         {tabs.map((t) => (
-          <NavLink key={t.to} to={t.to} className={({ isActive }) => `whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium ${isActive ? 'bg-ink text-white' : 'bg-white text-black/70'}`}>
+          <NavLink key={t.to} to={t.to} className={({ isActive }) => `whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium ${isActive ? 'bg-ink text-white dark:bg-foreground dark:text-background' : 'bg-card text-foreground/70'}`}>
             {t.label}
           </NavLink>
         ))}
@@ -45,7 +54,7 @@ function ResetPassword({ userId }: { userId: string }) {
   const [done, setDone] = useState(false)
   const act = useAction()
   return (
-    <div className="rounded-xl border border-black/10 p-3">
+    <div className="rounded-xl border border-foreground/10 p-3">
       <Field label="Set a new password" hint="At least 8 characters. Give it to the staff member; they can change it in My Profile.">
         <div className="flex gap-2">
           <Input value={pw} onChange={(e) => { setPw(e.target.value); setDone(false) }} />
@@ -68,35 +77,35 @@ export function UsersPage() {
   return (
     <div className="space-y-4">
       <div className="flex justify-between">
-        <p className="text-sm text-black/60">One account per employee. Department, job title and access role are separate.</p>
+        <p className="text-sm text-foreground/60">One account per employee. Department, job title and access role are separate.</p>
         <Button onClick={() => setAdding(blankUser())}>+ Add user</Button>
       </div>
       <ErrorBox error={error} />
-      <Card>
-        {loading ? <Spinner /> : (
-          <div className="divide-y divide-black/5">
+      <Card><CardContent>
+        {loading ? <Loading /> : (
+          <div className="divide-y divide-foreground/5">
             {(data ?? []).map((u) => (
               <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar userId={u.id} name={u.full_name} />
                   <div className="min-w-0">
                   <div className="flex items-center gap-2 font-semibold">
-                    {u.full_name} {!u.active && <Pill tone="red">Deactivated</Pill>}
+                    {u.full_name} {!u.active && <Badge variant="red">Deactivated</Badge>}
                   </div>
-                  <div className="text-xs text-black/60">{isIdLogin(u.email) ? 'ID' : 'Email'}: {loginLabel(u.email)} · {u.department} · {u.job_title}</div>
+                  <div className="text-xs text-foreground/60">{isIdLogin(u.email) ? 'ID' : 'Email'}: {loginLabel(u.email)} · {u.department} · {u.job_title}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Pill tone="yellow">{ROLE_LABELS[u.role]}</Pill>
+                  <Badge variant="yellow">{ROLE_LABELS[u.role]}</Badge>
                   <Button variant="ghost" className="min-h-8 px-2 text-xs" onClick={() => setEditing(u)}>Edit</Button>
                 </div>
               </div>
             ))}
           </div>
         )}
-      </Card>
+      </CardContent></Card>
 
-      <Modal open={!!adding} onClose={() => setAdding(null)} title="Add user">
+      <Dialog open={!!adding} onOpenChange={(o) => { if (!o) setAdding(null) }}><DialogContent><DialogHeader><DialogTitle>Add user</DialogTitle></DialogHeader>
         {adding && (
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void act.run(async () => { await api.createUser(adding); setAdding(null); void reload() }) }}>
             <Field label="Full name *"><Input required value={adding.full_name} onChange={(e) => setAdding({ ...adding, full_name: e.target.value })} /></Field>
@@ -108,21 +117,19 @@ export function UsersPage() {
             <Button busy={act.busy}>Create account</Button>
           </form>
         )}
-      </Modal>
+      </DialogContent></Dialog>
 
-      <Modal open={!!editing} onClose={() => setEditing(null)} title="Edit user">
+      <Dialog open={!!editing} onOpenChange={(o) => { if (!o) setEditing(null) }}><DialogContent><DialogHeader><DialogTitle>Edit user</DialogTitle></DialogHeader>
         {editing && (
           <div className="space-y-3">
-            <div className="text-sm text-black/60">{isIdLogin(editing.email) ? 'Login ID' : 'Email'}: <b>{loginLabel(editing.email)}</b></div>
+            <div className="text-sm text-foreground/60">{isIdLogin(editing.email) ? 'Login ID' : 'Email'}: <b>{loginLabel(editing.email)}</b></div>
             <Field label="Full name"><Input value={editing.full_name} onChange={(e) => setEditing({ ...editing, full_name: e.target.value })} /></Field>
             <Field label="Phone"><Input type="tel" value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} /></Field>
             <ProfileFields p={editing} onChange={(x) => setEditing({ ...editing, ...x })} lockRole={editing.id === me.profile.id} />
             <ResetPassword userId={editing.id} />
-            <Toggle label="Active (can sign in)" checked={editing.active} disabled={editing.id === me.profile.id} onChange={(v) => setEditing({ ...editing, active: v })} />
+            <Label className="min-h-11 gap-3 font-normal"><Switch checked={editing.active} onCheckedChange={(v) => setEditing({ ...editing, active: v })} disabled={editing.id === me.profile.id} />Active (can sign in)</Label>
             <ErrorBox error={act.error} />
-            <Button
-              busy={act.busy}
-              onClick={() =>
+            <Button busy={act.busy} onClick={() =>
                 void act.run(async () => {
                   const { id, email: _e, ...patch } = editing
                   void _e
@@ -130,13 +137,12 @@ export function UsersPage() {
                   setEditing(null)
                   void reload()
                 })
-              }
-            >
+              }>
               Save
             </Button>
           </div>
         )}
-      </Modal>
+      </DialogContent></Dialog>
     </div>
   )
 }
@@ -145,9 +151,9 @@ function ProfileFields({ p, onChange, lockRole }: { p: { role: Role; department:
   return (
     <>
       <Field label="Access role" hint="Decides default permissions. Can be fine-tuned per user in Permissions.">
-        <Select value={p.role} disabled={lockRole} onChange={(e) => onChange({ role: e.target.value as Role })}>
+        <NativeSelect value={p.role} disabled={lockRole} onChange={(e) => onChange({ role: e.target.value as Role })}>
           {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
-        </Select>
+        </NativeSelect>
       </Field>
       <Field label="Department"><Input value={p.department} onChange={(e) => onChange({ department: e.target.value })} /></Field>
       <Field label="Job title"><Input value={p.job_title} onChange={(e) => onChange({ job_title: e.target.value })} /></Field>
@@ -159,10 +165,10 @@ function LevelSelect({ module, role, value, onChange, inheritLabel }: { module: 
   const cap = levelRank(roleCap(role, module))
   const opts = LEVELS.filter((l) => MODULE_INFO[module].options[l] && levelRank(l) <= cap)
   return (
-    <Select className="min-w-40 py-1.5 text-sm" value={value} onChange={(e) => onChange(e.target.value as Level | '')}>
+    <NativeSelect className="min-w-40 py-1.5 text-sm" value={value} onChange={(e) => onChange(e.target.value as Level | '')}>
       {inheritLabel !== undefined && <option value="">{inheritLabel}</option>}
       {opts.map((l) => <option key={l} value={l}>{MODULE_INFO[module].options[l]}</option>)}
-    </Select>
+    </NativeSelect>
   )
 }
 
@@ -179,28 +185,28 @@ export function PermissionsPage() {
   const roleLevel = (role: Role, m: Module) => rp.data?.find((x) => x.role === role && x.module === m)?.level ?? 'none'
   const save = (f: () => Promise<void>) => void act.run(async () => { await f(); await Promise.all([rp.reload(), up.reload()]); await refresh() })
 
-  if (rp.loading || users.loading) return <Spinner />
+  if (rp.loading || users.loading) return <Loading />
   return (
     <div className="space-y-4">
-      <Card title="Default access by role (draft)">
-        <p className="mb-3 text-xs text-black/60">
+      <Card><CardHeader><CardTitle>Default access by role (draft)</CardTitle></CardHeader><CardContent>
+        <p className="mb-3 text-xs text-foreground/60">
           Starting values are the draft matrix from the master prompt. Owner always has full access. Some options are locked by confirmed rules: Material Cost and Finance are Owner only, Production never sees prices or payment, only Admin can be given a discount allowance.
         </p>
         <ErrorBox error={act.error ?? rp.error} />
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase text-black/50">
+              <tr className="text-left text-xs uppercase text-foreground/50">
                 <th className="py-2 pr-3">Module</th>
                 {roles.map((r) => <th key={r} className="py-2 pr-3">{ROLE_LABELS[r]}</th>)}
               </tr>
             </thead>
-            <tbody className="divide-y divide-black/5">
+            <tbody className="divide-y divide-foreground/5">
               {MODULES.map((m) => (
                 <tr key={m}>
                   <td className="py-2 pr-3 font-medium">
                     {MODULE_INFO[m].label}
-                    {MODULE_INFO[m].phase > 1 && <span className="ml-1 text-xs text-black/40">(Phase {MODULE_INFO[m].phase})</span>}
+                    {MODULE_INFO[m].phase > 1 && <span className="ml-1 text-xs text-foreground/40">(Phase {MODULE_INFO[m].phase})</span>}
                   </td>
                   {roles.map((r) => (
                     <td key={r} className="py-1.5 pr-3">
@@ -212,18 +218,18 @@ export function PermissionsPage() {
             </tbody>
           </table>
         </div>
-      </Card>
+      </CardContent></Card>
 
-      <Card title="Per-user changes">
+      <Card><CardHeader><CardTitle>Per-user changes</CardTitle></CardHeader><CardContent>
         <Field label="Staff member">
-          <Select value={userId} onChange={(e) => setUserId(e.target.value)}>
+          <NativeSelect value={userId} onChange={(e) => setUserId(e.target.value)}>
             <option value="">Choose…</option>
             {(users.data ?? []).filter((u) => u.role !== 'owner').map((u) => <option key={u.id} value={u.id}>{u.full_name} ({ROLE_LABELS[u.role]})</option>)}
-          </Select>
+          </NativeSelect>
         </Field>
         {user && (
           <table className="mt-3 w-full text-sm">
-            <tbody className="divide-y divide-black/5">
+            <tbody className="divide-y divide-foreground/5">
               {MODULES.map((m) => {
                 const o = up.data?.find((x) => x.user_id === user.id && x.module === m)?.level ?? ''
                 const def = roleLevel(user.role, m)
@@ -233,14 +239,14 @@ export function PermissionsPage() {
                     <td className="py-1.5">
                       <LevelSelect module={m} role={user.role} value={o} inheritLabel={`Role default: ${MODULE_INFO[m].options[def] ?? def}`} onChange={(l) => save(() => api.setUserPermission(user.id, m, l || null))} />
                     </td>
-                    <td className="pl-2">{o && <Pill tone="yellow">Custom</Pill>}</td>
+                    <td className="pl-2">{o && <Badge variant="yellow">Custom</Badge>}</td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
         )}
-      </Card>
+      </CardContent></Card>
     </div>
   )
 }
@@ -248,31 +254,31 @@ export function PermissionsPage() {
 export function AuditPage() {
   const { data, error, loading } = useAsync(() => api.listAudit(300), [])
   const [open, setOpen] = useState<string | null>(null)
-  if (loading) return <Spinner />
+  if (loading) return <Loading />
   return (
-    <Card title="Audit log" action={<span className="text-xs text-black/50">Insert only · cannot be edited</span>}>
+    <Card><CardHeader><CardTitle>Audit log</CardTitle><CardAction>{<span className="text-xs text-foreground/50">Insert only · cannot be edited</span>}</CardAction></CardHeader><CardContent>
       <ErrorBox error={error} />
-      {!data?.length ? <Empty>No changes recorded yet. Changes to orders, prices, users and permissions appear here.</Empty> : (
-        <div className="divide-y divide-black/5 text-sm">
+      {!data?.length ? <Empty><EmptyDescription>No changes recorded yet. Changes to orders, prices, users and permissions appear here.</EmptyDescription></Empty> : (
+        <div className="divide-y divide-foreground/5 text-sm">
           {data.map((a) => (
             <div key={a.id} className="py-2">
               <button className="flex w-full flex-wrap items-center justify-between gap-2 text-left" onClick={() => setOpen(open === a.id ? null : a.id)}>
                 <span>
                   <b>{a.actor_name}</b> · {a.action.toLowerCase()} · <span className="font-mono text-xs">{a.table_name}</span>
                 </span>
-                <span className="text-xs text-black/50">{formatDateTime(a.created_at)}</span>
+                <span className="text-xs text-foreground/50">{formatDateTime(a.created_at)}</span>
               </button>
               {open === a.id && (
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <pre className="max-h-64 overflow-auto rounded-lg bg-black/5 p-2 text-[11px]">Before: {JSON.stringify(a.before, null, 2)}</pre>
-                  <pre className="max-h-64 overflow-auto rounded-lg bg-black/5 p-2 text-[11px]">After: {JSON.stringify(a.after, null, 2)}</pre>
+                  <pre className="max-h-64 overflow-auto rounded-lg bg-foreground/5 p-2 text-[11px]">Before: {JSON.stringify(a.before, null, 2)}</pre>
+                  <pre className="max-h-64 overflow-auto rounded-lg bg-foreground/5 p-2 text-[11px]">After: {JSON.stringify(a.after, null, 2)}</pre>
                 </div>
               )}
             </div>
           ))}
         </div>
       )}
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -281,10 +287,10 @@ export function AuditPage() {
 export function DisplaysPage() {
   const settings = useAsync(() => api.listDisplaySettings(), [], false)
   const devices = useAsync(() => api.listDisplayDevices(), [], false)
-  if (settings.loading) return <Spinner />
+  if (settings.loading) return <Loading />
   return (
     <div className="space-y-4">
-      <p className="text-sm text-black/60">
+      <p className="text-sm text-foreground/60">
         TV screens show live order data with read-only access. Each TV is paired once with a code and can be revoked at any time. Prices, payments and phone numbers are never sent to a TV.
       </p>
       <ErrorBox error={settings.error ?? devices.error} />
@@ -307,21 +313,21 @@ function DisplayCard({ s, devices, onChange }: { s: DisplaySettings; devices: Di
   const title = s.display === 'office' ? 'Office Display' : 'Workshop Display'
 
   return (
-    <Card title={title} action={<Link className="rounded-xl bg-brand px-3 py-2 text-sm font-semibold" to={`/display/${s.display}?preview=1`}>Preview</Link>}>
+    <Card><CardHeader><CardTitle>{title}</CardTitle><CardAction>{<Link className="rounded-xl bg-brand px-3 py-2 text-sm font-semibold" to={`/display/${s.display}?preview=1`}>Preview</Link>}</CardAction></CardHeader><CardContent>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <Toggle label="Display enabled" checked={f.enabled} onChange={(v) => setF({ ...f, enabled: v })} />
-          <div className="text-xs font-semibold uppercase text-black/50">Visible sections</div>
+          <Label className="min-h-11 gap-3 font-normal"><Switch checked={f.enabled} onCheckedChange={(v) => setF({ ...f, enabled: v })} />Display enabled</Label>
+          <div className="text-xs font-semibold uppercase text-foreground/50">Visible sections</div>
           {sections.map((x) => (
-            <Toggle key={x.key} label={x.label} checked={f.sections.includes(x.key)} onChange={(v) => setF({ ...f, sections: v ? [...f.sections, x.key] : f.sections.filter((k) => k !== x.key) })} />
+            <Label key={x.key} className="min-h-11 gap-3 font-normal"><Switch checked={f.sections.includes(x.key)} onCheckedChange={(v) => setF({ ...f, sections: v ? [...f.sections, x.key] : f.sections.filter((k) => k !== x.key) })} />{x.label}</Label>
           ))}
         </div>
         <div className="space-y-3">
           <Field label="Page rotation (seconds)" hint="When a column has more jobs than fit, pages change this often">
             <Input type="number" min={5} max={120} value={f.rotation_seconds} onChange={(e) => setF({ ...f, rotation_seconds: Number(e.target.value) })} />
           </Field>
-          <Toggle label="Keep completed jobs on screen until end of day" checked={f.show_completed} onChange={(v) => setF({ ...f, show_completed: v })} />
-          <Toggle label="Show customer / company name" checked={f.show_customer_name} onChange={(v) => setF({ ...f, show_customer_name: v })} />
+          <Label className="min-h-11 gap-3 font-normal"><Switch checked={f.show_completed} onCheckedChange={(v) => setF({ ...f, show_completed: v })} />Keep completed jobs on screen until end of day</Label>
+          <Label className="min-h-11 gap-3 font-normal"><Switch checked={f.show_customer_name} onCheckedChange={(v) => setF({ ...f, show_customer_name: v })} />Show customer / company name</Label>
           {s.display === 'workshop' && (
             <Field label="Installation days ahead">
               <Input type="number" min={1} max={60} value={f.install_days} onChange={(e) => setF({ ...f, install_days: Number(e.target.value) })} />
@@ -333,17 +339,17 @@ function DisplayCard({ s, devices, onChange }: { s: DisplaySettings; devices: Di
 
       <div className="mt-5 border-t pt-4">
         <div className="mb-2 text-sm font-semibold">Paired screens</div>
-        {devices.length === 0 ? <Empty>No screens yet.</Empty> : (
-          <ul className="divide-y divide-black/5 text-sm">
+        {devices.length === 0 ? <Empty><EmptyDescription>No screens yet.</EmptyDescription></Empty> : (
+          <ul className="divide-y divide-foreground/5 text-sm">
             {devices.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <div>
                   <div className="font-semibold">{d.name}</div>
-                  <div className="text-xs text-black/60">
+                  <div className="text-xs text-foreground/60">
                     {d.revoked_at ? `Revoked ${formatDateTime(d.revoked_at)}` : d.paired_at ? `Paired ${formatDateTime(d.paired_at)} · last seen ${formatDateTime(d.last_seen_at)}` : `Waiting for pairing until ${formatDateTime(d.pairing_expires_at)}`}
                   </div>
                 </div>
-                {d.revoked_at ? <Pill tone="red">Revoked</Pill> : (
+                {d.revoked_at ? <Badge variant="red">Revoked</Badge> : (
                   <Button variant="outline" className="min-h-9 px-3 text-xs text-red-600" busy={act.busy} onClick={() => void act.run(async () => { await api.revokeDisplayDevice(d.id); onChange() })}>Revoke</Button>
                 )}
               </li>
@@ -357,18 +363,18 @@ function DisplayCard({ s, devices, onChange }: { s: DisplaySettings; devices: Di
         <div className="mt-2"><ErrorBox error={act.error} /></div>
       </div>
 
-      <Modal open={!!code} onClose={() => setCode(null)} title={`Pair “${code?.name ?? ''}”`}>
+      <Dialog open={!!code} onOpenChange={(o) => { if (!o) setCode(null) }}><DialogContent><DialogHeader><DialogTitle>{`Pair “${code?.name ?? ''}”`}</DialogTitle></DialogHeader>
         {code && (
           <div className="space-y-3 text-sm">
             <p>On the TV browser, open this address:</p>
-            <div className="break-all rounded-xl bg-black/5 p-3 font-mono">{tvHref.startsWith('#') ? window.location.origin + window.location.pathname + tvHref : window.location.origin + tvHref}</div>
+            <div className="break-all rounded-xl bg-foreground/5 p-3 font-mono">{tvHref.startsWith('#') ? window.location.origin + window.location.pathname + tvHref : window.location.origin + tvHref}</div>
             <p>Then type this code within 10 minutes:</p>
             <div className="text-center font-mono text-5xl font-bold tracking-[0.3em]">{code.code}</div>
-            <p className="text-xs text-black/50">The code works once. After pairing, the TV stays connected until you revoke it.</p>
+            <p className="text-xs text-foreground/50">The code works once. After pairing, the TV stays connected until you revoke it.</p>
           </div>
         )}
-      </Modal>
-    </Card>
+      </DialogContent></Dialog>
+    </CardContent></Card>
   )
 }
 
@@ -380,11 +386,11 @@ function ProductionStepsSettings() {
   const list = rows ?? data ?? []
   const set = (k: string, patch: Partial<ProductionStep>) => setRows(list.map((r) => (r.key === k ? { ...r, ...patch } : r)))
   return (
-    <Card title="Production steps" action={<span className="text-xs text-black/50">Shown as the current step on the Workshop TV</span>}>
+    <Card><CardHeader><CardTitle>Production steps</CardTitle><CardAction>{<span className="text-xs text-foreground/50">Shown as the current step on the Workshop TV</span>}</CardAction></CardHeader><CardContent>
       <ErrorBox error={error ?? act.error} />
       <table className="w-full text-sm">
-        <thead><tr className="text-left text-xs uppercase text-black/50"><th className="py-1">Label</th><th className="w-24">Order</th><th className="w-24">Active</th><th className="w-20" /></tr></thead>
-        <tbody className="divide-y divide-black/5">
+        <thead><tr className="text-left text-xs uppercase text-foreground/50"><th className="py-1">Label</th><th className="w-24">Order</th><th className="w-24">Active</th><th className="w-20" /></tr></thead>
+        <tbody className="divide-y divide-foreground/5">
           {list.map((r) => {
             const orig = data?.find((d) => d.key === r.key)
             const changed = JSON.stringify(orig) !== JSON.stringify(r)
@@ -407,7 +413,7 @@ function ProductionStepsSettings() {
         <div className="flex-1"><Field label="New step"><Input value={label} placeholder="e.g. Lamination" onChange={(e) => setLabel(e.target.value)} /></Field></div>
         <Button disabled={!label.trim()} busy={act.busy}>Add step</Button>
       </form>
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -417,7 +423,7 @@ export function SchedulePage() {
   const [holiday, setHoliday] = useState('')
   const act = useAction()
   const cur = f ?? data
-  if (loading || !cur) return error ? <ErrorBox error={error} /> : <Spinner />
+  if (loading || !cur) return error ? <ErrorBox error={error} /> : <Loading />
   const changed = JSON.stringify(cur) !== JSON.stringify(data)
   const num = (k: keyof ScheduleSettings, v: string) => setF({ ...cur, [k]: Number(v) })
   const save = (next: ScheduleSettings) =>
@@ -434,17 +440,17 @@ export function SchedulePage() {
   ]
   return (
     <div className="space-y-4">
-      <p className="text-sm text-black/60">
+      <p className="text-sm text-foreground/60">
         Date pickers for Deadline and Installation show each day in green (free), yellow (busy) or red (full). Colours are a warning only: staff can still choose a busy day. Working hours: 9am to 6pm, break 1pm to 2pm, Saturday 9am to 1pm, Friday closed.
       </p>
       <ErrorBox error={act.error} />
-      <Card title="Busy-day colours">
+      <Card><CardHeader><CardTitle>Busy-day colours</CardTitle></CardHeader><CardContent>
         <div className="space-y-3">
           {kinds.map(({ k, what }) => (
             <div key={k} className="grid items-end gap-3 sm:grid-cols-[1fr_8rem_8rem]">
               <div>
                 <div className="font-semibold">{LOAD_LABELS[k]}</div>
-                <div className="text-xs text-black/55">{what}</div>
+                <div className="text-xs text-foreground/55">{what}</div>
               </div>
               <Field label="Yellow from"><Input type="number" min={1} value={cur[`${k}_yellow`]} onChange={(e) => num(`${k}_yellow`, e.target.value)} /></Field>
               <Field label="Red from"><Input type="number" min={2} value={cur[`${k}_red`]} onChange={(e) => num(`${k}_red`, e.target.value)} /></Field>
@@ -457,12 +463,12 @@ export function SchedulePage() {
             <Button variant="ghost" onClick={() => setF(null)}>Cancel</Button>
           </div>
         )}
-      </Card>
-      <Card title="Public holidays and closed days" action={<span className="text-xs text-black/50">Shown as closed in the calendar</span>}>
+      </CardContent></Card>
+      <Card><CardHeader><CardTitle>Public holidays and closed days</CardTitle><CardAction>{<span className="text-xs text-foreground/50">Shown as closed in the calendar</span>}</CardAction></CardHeader><CardContent>
         {data!.closed_dates.length === 0 ? (
-          <p className="text-sm text-black/50">No closed days added yet.</p>
+          <p className="text-sm text-foreground/50">No closed days added yet.</p>
         ) : (
-          <ul className="divide-y divide-black/5 text-sm">
+          <ul className="divide-y divide-foreground/5 text-sm">
             {data!.closed_dates.map((d) => (
               <li key={d} className="flex items-center justify-between py-1.5">
                 <span>{new Date(`${d}T00:00:00Z`).toLocaleDateString('en-MY', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</span>
@@ -478,7 +484,7 @@ export function SchedulePage() {
           <div className="flex-1"><Field label="Add closed day"><DatePicker value={holiday} placeholder="Choose the holiday" onChange={setHoliday} /></Field></div>
           <Button disabled={!holiday} busy={act.busy}>Add</Button>
         </form>
-      </Card>
+      </CardContent></Card>
     </div>
   )
 }

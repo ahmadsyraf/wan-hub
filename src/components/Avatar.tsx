@@ -90,7 +90,7 @@ export function PhotoEditor({ userId, name }: { userId: string; name: string }) 
       <Avatar userId={userId} name={name} size="lg" />
       <div className="space-y-2">
         <div className="flex flex-wrap gap-2">
-          <label className={`inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-ink px-4 text-sm font-semibold text-white ${busy ? 'opacity-50' : 'hover:bg-black'}`}>
+          <label className={`inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-ink px-4 text-sm font-semibold text-white dark:bg-foreground dark:text-background ${busy ? 'opacity-50' : 'hover:bg-black'}`}>
             {busy ? 'Saving…' : has ? 'Change photo' : 'Add photo'}
             <input
               type="file"
@@ -105,12 +105,12 @@ export function PhotoEditor({ userId, name }: { userId: string; name: string }) 
             />
           </label>
           {has && (
-            <button type="button" disabled={busy} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-black/60 hover:bg-black/5" onClick={() => void run(() => api.setProfilePhoto(userId, null))}>
+            <button type="button" disabled={busy} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-foreground/60 hover:bg-foreground/5" onClick={() => void run(() => api.setProfilePhoto(userId, null))}>
               Remove
             </button>
           )}
         </div>
-        <p className="text-xs text-black/50">Take a photo or choose one. It is cropped to a square and made small.</p>
+        <p className="text-xs text-foreground/50">Take a photo or choose one. It is cropped to a square and made small.</p>
         {error && <p className="text-sm text-red-700">{error}</p>}
       </div>
     </div>

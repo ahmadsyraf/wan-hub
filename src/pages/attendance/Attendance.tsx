@@ -5,7 +5,15 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useMe } from '../../auth/AuthContext'
 import { QrScanner } from '../../components/QrScanner'
 import { scheduleSettings } from '../../components/ScheduleDateTime'
-import { Button, Card, Empty, ErrorBox, Field, Input, Modal, PageHeader, Pill, Select, Spinner, Textarea } from '../../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Empty, EmptyDescription } from '@/components/ui/empty'
+import { Field, ErrorBox, Loading, PageHeader } from '@/components/app'
 import { api } from '../../data/api'
 import type { DemoApi } from '../../data/demo'
 import { MOCK_OFFICE } from '../../data/demo-attendance'
@@ -68,7 +76,7 @@ export function AttendanceLayout() {
     <div>
       <div className="mb-4 flex gap-2 overflow-x-auto">
         {tabs.map((t) => (
-          <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium ${isActive ? 'bg-ink text-white' : 'bg-white text-black/70'}`}>
+          <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium ${isActive ? 'bg-ink text-white dark:bg-foreground dark:text-background' : 'bg-card text-foreground/70'}`}>
             {t.label}
           </NavLink>
         ))}
@@ -170,7 +178,7 @@ export default function MyAttendance() {
 
   return (
     <div className="space-y-4">
-      <section className="overflow-hidden rounded-2xl bg-ink text-white">
+      <section className="overflow-hidden rounded-2xl bg-ink text-white dark:bg-foreground dark:text-background">
         <div className="bg-brand px-4 py-2 text-ink">
           <div className="text-sm font-bold tracking-wide">WAN ADVERTISING</div>
           <div className="text-[11px] font-semibold">EMPLOYEE ATTENDANCE</div>
@@ -189,45 +197,45 @@ export default function MyAttendance() {
 
       <ErrorBox error={sErr} />
       {settings && (
-        <Card>
+        <Card><CardContent>
           <div className="mb-3 flex flex-wrap gap-2 text-xs">
-            <Pill tone={settings.gps_required ? 'green' : 'zinc'}>{settings.gps_required ? `GPS check · within ${settings.radius_m} m` : 'GPS check off'}</Pill>
-            {settings.qr_required && <Pill tone="yellow">Office QR scan required</Pill>}
+            <Badge variant={settings.gps_required ? 'green' : 'zinc'}>{settings.gps_required ? `GPS check · within ${settings.radius_m} m` : 'GPS check off'}</Badge>
+            {settings.qr_required && <Badge variant="yellow">Office QR scan required</Badge>}
           </div>
 
           {kind ? (
-            <Button className="w-full py-5 text-lg" variant={kind === 'in' ? 'primary' : 'dark'} busy={step !== 'idle'} onClick={() => void press(kind)}>
+            <Button className="w-full py-5 text-lg" variant={kind === 'in' ? 'default' : 'dark'} busy={step !== 'idle'} onClick={() => void press(kind)}>
               {step === 'locating' ? 'Getting your location…' : step === 'saving' ? 'Saving…' : step === 'scanning' ? 'Scan the QR…' : kind === 'in' ? 'Clock In' : 'Clock Out'}
             </Button>
           ) : (
             <div className="rounded-xl bg-green-50 p-4 text-center text-sm font-semibold text-green-800">Done for today. Clocked in and out.</div>
           )}
-          {settings.gps_required && <p className="mt-2 text-center text-xs text-black/50">Your location is read once when you press the button. It is not tracked.</p>}
+          {settings.gps_required && <p className="mt-2 text-center text-xs text-foreground/50">Your location is read once when you press the button. It is not tracked.</p>}
 
           {api.mode === 'demo' && settings.gps_required && (
             <div className="mt-3 rounded-xl border border-dashed border-red-300 p-3">
               <Field label="Demo only: location to use" hint="The demo office is a made-up point, so a real phone GPS will be outside it.">
-                <Select value={demoLoc} onChange={(e) => setDemoLoc(e.target.value as DemoLoc)}>
+                <NativeSelect value={demoLoc} onChange={(e) => setDemoLoc(e.target.value as DemoLoc)}>
                   <option value="inside">Inside the office (mock)</option>
                   <option value="outside">300 m away (mock)</option>
                   <option value="poor">Poor GPS, 250 m accuracy (mock)</option>
                   <option value="real">Real phone GPS</option>
-                </Select>
+                </NativeSelect>
               </Field>
             </div>
           )}
 
           {(reading || result) && (
             <div className="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
-              <div className="rounded-xl bg-black/5 p-2">
-                <div className="text-xs text-black/50">Accuracy</div>
+              <div className="rounded-xl bg-foreground/5 p-2">
+                <div className="text-xs text-foreground/50">Accuracy</div>
                 <div className="font-semibold">{reading ? `${Math.round(reading.accuracy)} m` : '–'}</div>
               </div>
-              <div className="rounded-xl bg-black/5 p-2">
-                <div className="text-xs text-black/50">Distance</div>
+              <div className="rounded-xl bg-foreground/5 p-2">
+                <div className="text-xs text-foreground/50">Distance</div>
                 <div className="font-semibold">{result?.distance != null ? `${Math.round(result.distance)} m` : distanceToOffice != null ? `${distanceToOffice} m` : '–'}</div>
               </div>
-              <div className={`rounded-xl p-2 ${result?.ok ? 'bg-green-100 text-green-800' : result ? 'bg-red-100 text-red-700' : 'bg-black/5'}`}>
+              <div className={`rounded-xl p-2 ${result?.ok ? 'bg-green-100 text-green-800' : result ? 'bg-red-100 text-red-700' : 'bg-foreground/5'}`}>
                 <div className="text-xs opacity-70">Server</div>
                 <div className="font-semibold">{result?.ok ? 'Verified' : result ? 'Not saved' : 'Checking…'}</div>
               </div>
@@ -246,27 +254,27 @@ export default function MyAttendance() {
             </div>
           )}
           <div className="mt-3 text-right">
-            <button className="text-sm font-semibold underline" onClick={() => setManual({ kind: kind ?? 'in', day: today, time: '09:00' })}>Forgot to clock in or out?</button>
+            <Button variant="link" size="inline" className="text-sm" onClick={() => setManual({ kind: kind ?? 'in', day: today, time: '09:00' })}>Forgot to clock in or out?</Button>
           </div>
-        </Card>
+        </CardContent></Card>
       )}
 
       <SiteJobs settings={settings} />
 
       <MyRequests requests={(requests ?? []).filter((r) => r.user_id === me.profile.id)} onDone={() => void reloadReq()} />
 
-      <Card title="Attendance history (last 30 days)">
+      <Card><CardHeader><CardTitle>Attendance history (last 30 days)</CardTitle></CardHeader><CardContent>
         <HistoryTable rows={history} />
-      </Card>
+      </CardContent></Card>
 
       {step === 'scanning' && pending && (
-        <Modal open onClose={() => { setStep('idle'); setPending(null) }} title="Scan the office QR">
+        <Dialog open onOpenChange={(o) => { if (!o) { setStep('idle'); setPending(null) } }}><DialogContent><DialogHeader><DialogTitle>Scan the office QR</DialogTitle></DialogHeader>
           <QrScanner
             demoToken={api.mode === 'demo' ? ((api as DemoApi).load().attendance_settings.qr_token ?? null) : undefined}
             onCancel={() => { setStep('idle'); setPending(null) }}
             onResult={(text) => void submit(pending.kind, pending.geo, text)}
           />
-        </Modal>
+        </DialogContent></Dialog>
       )}
       {manual && <ManualRequestModal initial={manual} onClose={() => setManual(null)} onDone={() => void reloadReq()} />}
     </div>
@@ -274,14 +282,14 @@ export default function MyAttendance() {
 }
 
 export function HistoryTable({ rows, onCorrect }: { rows: DayRow[]; onCorrect?: (r: DayRow) => void }) {
-  if (!rows.length) return <Empty>No records yet.</Empty>
+  if (!rows.length) return <Empty><EmptyDescription>No records yet.</EmptyDescription></Empty>
   return (
-    <div className="divide-y divide-black/5 text-sm">
+    <div className="divide-y divide-foreground/5 text-sm">
       {rows.map((r) => (
         <div key={r.user_id + r.day} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <div className="min-w-0">
             <div className="font-semibold">{fmtDayShort(r.day)}</div>
-            <div className="text-xs text-black/50">
+            <div className="text-xs text-foreground/50">
               {r.in ? `${fmt12(klTime(r.in.at))} – ${r.out ? fmt12(klTime(r.out.at)) : '…'}` : r.leave ? LEAVE_TYPES[r.leave.leave_type] : r.schedule ? '' : 'Closed'}
               {r.worked_min != null && ` · ${hoursText(r.worked_min)}`}
               {r.extra_min > 0 && ` · +${hoursText(r.extra_min)} extra`}
@@ -289,8 +297,8 @@ export function HistoryTable({ rows, onCorrect }: { rows: DayRow[]; onCorrect?: 
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {r.in && !r.verified && <Pill tone="yellow">Not GPS-verified</Pill>}
-            <Pill tone={DAY_STATUS_TONE[r.status]}>{DAY_STATUS_LABELS[r.status]}{r.status === 'late' ? ` ${r.late_min}m` : ''}</Pill>
+            {r.in && !r.verified && <Badge variant="yellow">Not GPS-verified</Badge>}
+            <Badge variant={DAY_STATUS_TONE[r.status]}>{DAY_STATUS_LABELS[r.status]}{r.status === 'late' ? ` ${r.late_min}m` : ''}</Badge>
             {onCorrect && <Button variant="ghost" className="min-h-9 px-2" onClick={() => onCorrect(r)}>Correct</Button>}
           </div>
         </div>
@@ -304,7 +312,7 @@ function ManualRequestModal({ initial, onClose, onDone }: { initial: { kind: Pun
   const act = useAction()
   const today = klDay()
   return (
-    <Modal open onClose={onClose} title="Manual attendance request">
+    <Dialog open onOpenChange={(o) => { if (!o) onClose() }}><DialogContent><DialogHeader><DialogTitle>Manual attendance request</DialogTitle></DialogHeader>
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -317,13 +325,13 @@ function ManualRequestModal({ initial, onClose, onDone }: { initial: { kind: Pun
           })
         }}
       >
-        <p className="text-sm text-black/60">The Owner checks and approves it. Use this when GPS fails, you forgot, or you started or ended the day at a site.</p>
+        <p className="text-sm text-foreground/60">The Owner checks and approves it. Use this when GPS fails, you forgot, or you started or ended the day at a site.</p>
         <div className="grid grid-cols-3 gap-3">
           <Field label="Type">
-            <Select value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value as PunchKind })}>
+            <NativeSelect value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value as PunchKind })}>
               <option value="in">Clock in</option>
               <option value="out">Clock out</option>
-            </Select>
+            </NativeSelect>
           </Field>
           <Field label="Date"><DatePicker allowClosed value={v.day} max={today} min={addDays(today, -31)} onChange={(d) => setV({ ...v, day: d })} required /></Field>
           <Field label="Time"><Input type="time" value={v.time} onChange={(e) => setV({ ...v, time: e.target.value })} required /></Field>
@@ -335,7 +343,7 @@ function ManualRequestModal({ initial, onClose, onDone }: { initial: { kind: Pun
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
         </div>
       </form>
-    </Modal>
+    </DialogContent></Dialog>
   )
 }
 
@@ -344,23 +352,23 @@ function MyRequests({ requests, onDone }: { requests: Awaited<ReturnType<typeof 
   const recent = requests.slice(0, 5)
   if (!recent.length) return null
   return (
-    <Card title="My attendance requests">
+    <Card><CardHeader><CardTitle>My attendance requests</CardTitle></CardHeader><CardContent>
       <ErrorBox error={act.error} />
-      <div className="divide-y divide-black/5 text-sm">
+      <div className="divide-y divide-foreground/5 text-sm">
         {recent.map((r) => (
           <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <div>
               <div className="font-semibold">{r.kind === 'in' ? 'Clock in' : 'Clock out'} · {fmtDayShort(r.work_date)} {fmt12(klTime(r.requested_at))}</div>
-              <div className="text-xs text-black/50">{r.reason}{r.decision_note && ` · Owner: ${r.decision_note}`}</div>
+              <div className="text-xs text-foreground/50">{r.reason}{r.decision_note && ` · Owner: ${r.decision_note}`}</div>
             </div>
             <div className="flex items-center gap-2">
-              <Pill tone={r.status === 'approved' ? 'green' : r.status === 'rejected' ? 'red' : r.status === 'pending' ? 'yellow' : 'zinc'}>{r.status}</Pill>
+              <Badge variant={r.status === 'approved' ? 'green' : r.status === 'rejected' ? 'red' : r.status === 'pending' ? 'yellow' : 'zinc'}>{r.status}</Badge>
               {r.status === 'pending' && <Button variant="ghost" className="min-h-9 px-2" onClick={() => void act.run(() => api.cancelAttendanceRequest(r.id)).then(onDone)}>Cancel</Button>}
             </div>
           </div>
         ))}
       </div>
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -392,9 +400,9 @@ function SiteJobs({ settings }: { settings: AttendanceSettings | null }) {
   }
 
   return (
-    <Card title="My installation jobs · site check-in">
-      <p className="mb-2 text-xs text-black/50">For the job record only. It does not change your daily clock in / out.{api.mode === 'demo' && ' Demo: uses a mock point at the site.'}</p>
-      <div className="divide-y divide-black/5">
+    <Card><CardHeader><CardTitle>My installation jobs · site check-in</CardTitle></CardHeader><CardContent>
+      <p className="mb-2 text-xs text-foreground/50">For the job record only. It does not change your daily clock in / out.{api.mode === 'demo' && ' Demo: uses a mock point at the site.'}</p>
+      <div className="divide-y divide-foreground/5">
         {jobs.map((o) => {
           const last = (checks ?? []).filter((c) => c.order_id === o.id).sort((a, b) => a.at.localeCompare(b.at)).at(-1)
           const inSite = last?.kind === 'in'
@@ -403,9 +411,9 @@ function SiteJobs({ settings }: { settings: AttendanceSettings | null }) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="font-semibold"><span className="font-mono">{o.order_no}</span> · {o.title}</div>
-                  <div className="text-xs text-black/50">{last ? `${inSite ? 'At site since' : 'Left site at'} ${fmt12(klTime(last.at))}` : 'Not checked in today'}</div>
+                  <div className="text-xs text-foreground/50">{last ? `${inSite ? 'At site since' : 'Left site at'} ${fmt12(klTime(last.at))}` : 'Not checked in today'}</div>
                 </div>
-                <Button variant={inSite ? 'dark' : 'primary'} busy={busy === o.id} onClick={() => void check(o.id, inSite ? 'out' : 'in')}>
+                <Button variant={inSite ? 'dark' : 'default'} busy={busy === o.id} onClick={() => void check(o.id, inSite ? 'out' : 'in')}>
                   {inSite ? 'Check out of site' : 'Check in at site'}
                 </Button>
               </div>
@@ -414,7 +422,7 @@ function SiteJobs({ settings }: { settings: AttendanceSettings | null }) {
           )
         })}
       </div>
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -431,7 +439,7 @@ export function LeavePage() {
     <div className="space-y-4">
       <PageHeader title="Leave" subtitle="Apply for leave. The Owner approves it." />
       <LeaveBalance userId={me.profile.id} isOwner={false} />
-      <Card title="Apply for leave">
+      <Card><CardHeader><CardTitle>Apply for leave</CardTitle></CardHeader><CardContent>
         <form
           className="grid gap-3 sm:grid-cols-2"
           onSubmit={(e) => {
@@ -445,24 +453,24 @@ export function LeavePage() {
           }}
         >
           <Field label="Type">
-            <Select value={v.type} onChange={(e) => setV({ ...v, type: e.target.value as LeaveType })}>
+            <NativeSelect value={v.type} onChange={(e) => setV({ ...v, type: e.target.value as LeaveType })}>
               {Object.entries(LEAVE_TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </Select>
+            </NativeSelect>
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="From"><DatePicker value={v.from} onChange={(d) => setV({ ...v, from: d, to: v.to && v.to >= d ? v.to : d })} required /></Field>
             <Field label="To"><DatePicker value={v.to} min={v.from || undefined} onChange={(d) => setV({ ...v, to: d })} required /></Field>
           </div>
           <div className="sm:col-span-2"><Field label="Reason"><Textarea value={v.reason} onChange={(e) => setV({ ...v, reason: e.target.value })} /></Field></div>
-          <div className="sm:col-span-2 text-sm text-black/60">{days ? `${days} working day${days > 1 ? 's' : ''} (Fridays and public holidays not counted)` : ''}</div>
+          <div className="sm:col-span-2 text-sm text-foreground/60">{days ? `${days} working day${days > 1 ? 's' : ''} (Fridays and public holidays not counted)` : ''}</div>
           <div className="sm:col-span-2"><ErrorBox error={act.error} /></div>
           <div><Button busy={act.busy}>Apply</Button></div>
         </form>
-      </Card>
-      <Card title="My leave">
+      </CardContent></Card>
+      <Card><CardHeader><CardTitle>My leave</CardTitle></CardHeader><CardContent>
         <ErrorBox error={cancel.error} />
-        {loading ? <Spinner /> : <LeaveList list={list ?? []} closed={closed ?? []} onCancel={(id) => void cancel.run(() => api.cancelLeave(id)).then(() => reload())} />}
-      </Card>
+        {loading ? <Loading /> : <LeaveList list={list ?? []} closed={closed ?? []} onCancel={(id) => void cancel.run(() => api.cancelLeave(id)).then(() => reload())} />}
+      </CardContent></Card>
     </div>
   )
 }
@@ -470,17 +478,17 @@ export function LeavePage() {
 
 export function LeaveList({ list, closed, onCancel, onDecide, showName }: { list: Awaited<ReturnType<typeof api.listLeave>>; closed: string[]; onCancel?: (id: string) => void; onDecide?: (id: string, approve: boolean) => void; showName?: boolean }) {
   const today = klDay()
-  if (!list.length) return <Empty>No leave.</Empty>
+  if (!list.length) return <Empty><EmptyDescription>No leave.</EmptyDescription></Empty>
   return (
-    <div className="divide-y divide-black/5 text-sm">
+    <div className="divide-y divide-foreground/5 text-sm">
       {list.map((l) => (
         <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <div>
             <div className="font-semibold">{showName && `${l.user_name} · `}{LEAVE_TYPES[l.leave_type]} · {fmtDayShort(l.start_date)}{l.end_date !== l.start_date && ` – ${fmtDayShort(l.end_date)}`}</div>
-            <div className="text-xs text-black/50">{leaveWorkingDays(l, closed)} working day(s){l.reason && ` · ${l.reason}`}{l.decision_note && ` · Owner: ${l.decision_note}`} · applied {formatDateTime(l.created_at)}</div>
+            <div className="text-xs text-foreground/50">{leaveWorkingDays(l, closed)} working day(s){l.reason && ` · ${l.reason}`}{l.decision_note && ` · Owner: ${l.decision_note}`} · applied {formatDateTime(l.created_at)}</div>
           </div>
           <div className="flex items-center gap-2">
-            <Pill tone={l.status === 'approved' ? 'green' : l.status === 'rejected' ? 'red' : l.status === 'pending' ? 'yellow' : 'zinc'}>{l.status}</Pill>
+            <Badge variant={l.status === 'approved' ? 'green' : l.status === 'rejected' ? 'red' : l.status === 'pending' ? 'yellow' : 'zinc'}>{l.status}</Badge>
             {onDecide && l.status === 'pending' && (
               <>
                 <Button className="min-h-9 px-3" onClick={() => onDecide(l.id, true)}>Approve</Button>

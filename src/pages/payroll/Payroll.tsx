@@ -3,7 +3,14 @@
 // The HUB never calculates KWSP, PERKESO, EIS or PCB and never sends money.
 import { useState } from 'react'
 import { useMe } from '../../auth/AuthContext'
-import { Button, Card, Empty, ErrorBox, Field, Input, Modal, PageHeader, Pill, Spinner, Textarea } from '../../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Empty, EmptyDescription } from '@/components/ui/empty'
+import { Field, ErrorBox, Loading, PageHeader } from '@/components/app'
 import { api } from '../../data/api'
 import { addDays, isUnpaidLeave, klDay, summarise } from '../../lib/attendance'
 import { formatDate, formatRM } from '../../lib/format'
@@ -132,23 +139,23 @@ export function PayrollPage() {
           ['Employer KWSP + PERKESO + EIS', employer],
           ['Total staff cost', total('gross') + employer],
         ].map(([l, v]) => (
-          <div key={l as string} className="rounded-2xl bg-white p-4 shadow-sm">
-            <div className="text-xs text-black/50">{l}</div>
+          <div key={l as string} className="rounded-2xl bg-card p-4 shadow-sm">
+            <div className="text-xs text-foreground/50">{l}</div>
             <div className="text-lg font-semibold">{formatRM(v as number)}</div>
           </div>
         ))}
       </div>
 
-      <Card title={`${periodLabel(period)} · ${list.length} payslip(s), ${paid.length} paid`}>
+      <Card><CardHeader><CardTitle>{`${periodLabel(period)} · ${list.length} payslip(s), ${paid.length} paid`}</CardTitle></CardHeader><CardContent>
         {!profiles.data || !slips.data ? (
-          <Spinner />
+          <Loading />
         ) : people.length === 0 ? (
-          <Empty>No staff yet.</Empty>
+          <Empty><EmptyDescription>No staff yet.</EmptyDescription></Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase text-black/50">
+                <tr className="text-left text-xs uppercase text-foreground/50">
                   <th className="py-2 pr-2" />
                   <th className="py-2 pr-2">Staff</th>
                   <th className="py-2 pr-2" title="From attendance, for reference only">Attendance</th>
@@ -165,21 +172,21 @@ export function PayrollPage() {
                   const a = sums.find((x) => x.user_id === p.id)
                   const ul = unpaidLeave(p.id)
                   return (
-                    <tr key={p.id} className="border-t border-black/5">
+                    <tr key={p.id} className="border-t border-foreground/5">
                       <td className="py-2 pr-2">
                         {s?.status === 'draft' && (
                           <input type="checkbox" aria-label={`Select ${p.full_name}`} checked={selected.includes(s.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, s.id] : selected.filter((x) => x !== s.id))} />
                         )}
                       </td>
                       <td className="py-2 pr-2 font-medium">{p.full_name}</td>
-                      <td className="py-2 pr-2 text-xs text-black/60">
+                      <td className="py-2 pr-2 text-xs text-foreground/60">
                         {a ? `${a.present} present · ${a.absent} absent${ul ? ` · ${ul} unpaid/emergency leave` : ''}${otHours(p.id) ? ` · OT ${otHours(p.id)} h` : ''}` : '–'}
                       </td>
                       <td className="py-2 pr-2 text-right">{s ? formatRM(s.gross) : '–'}</td>
                       <td className="py-2 pr-2 text-right">{s ? formatRM(s.total_deductions) : '–'}</td>
                       <td className="py-2 pr-2 text-right font-semibold">{s ? formatRM(s.net) : '–'}</td>
                       <td className="py-2 pr-2">
-                        {!s ? <Pill>Not started</Pill> : s.status === 'paid' ? <Pill tone="green">Paid {formatDate(s.paid_at)}</Pill> : <Pill tone="yellow">Draft</Pill>}
+                        {!s ? <Badge variant="zinc">Not started</Badge> : s.status === 'paid' ? <Badge variant="green">Paid {formatDate(s.paid_at)}</Badge> : <Badge variant="yellow">Draft</Badge>}
                       </td>
                       <td className="py-2 text-right whitespace-nowrap">
                         {s?.status !== 'paid' && <Button variant="outline" onClick={() => openEditor(p)}>{s ? 'Edit' : 'Start'}</Button>}
@@ -194,23 +201,23 @@ export function PayrollPage() {
             </table>
           </div>
         )}
-        <p className="mt-2 text-xs text-black/50">“Start” copies last month's figures when there are any. Attendance is shown for reference only; nothing is deducted automatically.</p>
-      </Card>
+        <p className="mt-2 text-xs text-foreground/50">“Start” copies last month's figures when there are any. Attendance is shown for reference only; nothing is deducted automatically.</p>
+      </CardContent></Card>
 
-      <Card title={`Pay: transfer one by one (${toPay.length})`}>
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-black/70">
+      <Card><CardHeader><CardTitle>{`Pay: transfer one by one (${toPay.length})`}</CardTitle></CardHeader><CardContent>
+        <ol className="list-decimal space-y-1 pl-5 text-sm text-foreground/70">
           <li>For each person below, make a normal transfer in PBe (Public Bank). Use the copy buttons for the account number and amount.</li>
           <li>After each transfer, press <b>Done, paid</b>. Staff can then see and download their payslip. The HUB never sends money.</li>
         </ol>
         {transfers.rows.length === 0 && transfers.missing.length === 0 ? (
-          <div className="mt-3"><Empty>Nothing to pay. Save a draft payslip first.</Empty></div>
+          <div className="mt-3"><Empty><EmptyDescription>Nothing to pay. Save a draft payslip first.</EmptyDescription></Empty></div>
         ) : (
-          <ul className="mt-3 divide-y divide-black/5">
+          <ul className="mt-3 divide-y divide-foreground/5">
             {transfers.rows.map((r) => (
               <li key={r.slip_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <div className="font-medium">{r.name}</div>
-                  <div className="text-xs text-black/60">
+                  <div className="text-xs text-foreground/60">
                     {r.bank_name} · {r.transfer === 'same_bank' ? 'Public Bank to Public Bank' : 'other bank (IBG / DuitNow)'} · reference “{r.reference}”
                   </div>
                 </div>
@@ -228,12 +235,12 @@ export function PayrollPage() {
             ))}
           </ul>
         )}
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-black/5 pt-3">
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-foreground/5 pt-3">
           {!confirmPaid ? (
             <Button variant="outline" disabled={!toPay.length} onClick={() => setConfirmPaid(true)}>Mark {chosen.length ? `${chosen.length} selected` : `all ${toPay.length}`} as paid</Button>
           ) : (
             <>
-              <Button variant="primary" busy={act.busy} onClick={() => void act.run(() => api.markPayslipsPaid(toPay.map((s) => s.id))).then(reload)}>
+              <Button busy={act.busy} onClick={() => void act.run(() => api.markPayslipsPaid(toPay.map((s) => s.id))).then(reload)}>
                 Yes, I have paid {toPay.length} ({formatRM(toPay.reduce((a, s) => a + s.net, 0))})
               </Button>
               <Button variant="ghost" onClick={() => setConfirmPaid(false)}>Cancel</Button>
@@ -241,8 +248,8 @@ export function PayrollPage() {
           )}
           <Button variant="ghost" disabled={!transfers.rows.length} onClick={() => downloadText(`salary-${month}-transfer-list.csv`, bankFileCsv(transfers.rows))}>Download list (CSV)</Button>
         </div>
-        <p className="mt-3 text-xs text-black/50">To include salaries in Finance, add the total staff cost as an expense (“Salaries paid”).</p>
-      </Card>
+        <p className="mt-3 text-xs text-foreground/50">To include salaries in Finance, add the total staff cost as an expense (“Salaries paid”).</p>
+      </CardContent></Card>
 
       {edit && <PayslipEditor name={edit.name} value={edit.value} att={edit.att} salary={edit.salary} onClose={() => setEdit(null)} onDone={reload} />}
       {view && <PayslipModal slip={view} profile={all.find((p) => p.id === view.user_id)} details={(details.data ?? []).find((d) => d.user_id === view.user_id) ?? null} onClose={() => setView(null)} />}
@@ -272,10 +279,10 @@ function CopyChip({ label, value }: { label: string; value: string }) {
     }
   }
   return (
-    <button type="button" onClick={() => void copy()} className="rounded-lg border border-black/10 px-2 py-1 text-left text-xs hover:bg-black/5" title={`Copy ${label.toLowerCase()}`}>
-      <span className="text-black/50">{label} </span>
+    <button type="button" onClick={() => void copy()} className="rounded-lg border border-foreground/10 px-2 py-1 text-left text-xs hover:bg-foreground/5" title={`Copy ${label.toLowerCase()}`}>
+      <span className="text-foreground/50">{label} </span>
       <span className="font-mono font-semibold">{value}</span>
-      <span className="ml-1 text-black/50">{done ? '✓ copied' : '⧉'}</span>
+      <span className="ml-1 text-foreground/50">{done ? '✓ copied' : '⧉'}</span>
     </button>
   )
 }
@@ -300,16 +307,16 @@ function Money({ value, onChange, label }: { value: number; onChange: (n: number
 function Lines({ title, lines, onChange, placeholder }: { title: string; lines: PayLine[]; onChange: (l: PayLine[]) => void; placeholder: string }) {
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between text-xs font-semibold uppercase text-black/50">
+      <div className="mb-1 flex items-center justify-between text-xs font-semibold uppercase text-foreground/50">
         <span>{title}</span>
-        <button type="button" className="text-ink underline" onClick={() => onChange([...lines, { label: '', amount: 0 }])}>+ add</button>
+        <Button variant="link" size="inline" type="button" onClick={() => onChange([...lines, { label: '', amount: 0 }])}>+ Add</Button>
       </div>
-      {lines.length === 0 && <p className="text-xs text-black/40">None</p>}
+      {lines.length === 0 && <p className="text-xs text-foreground/40">None</p>}
       {lines.map((l, i) => (
         <div key={`${i}-${l.auto ?? ''}-${l.auto ? l.amount : ''}`} className="mb-2 flex gap-2">
           <Input className="flex-1" placeholder={placeholder} value={l.label} onChange={(e) => onChange(lines.map((x, j) => (j === i ? { label: e.target.value, amount: x.amount } : x)))} />
           <div className="w-28"><Money label={`${title} amount`} value={l.amount} onChange={(n) => onChange(lines.map((x, j) => (j === i ? { label: x.label, amount: n } : x)))} /></div>
-          <button type="button" className="px-1 text-black/40" aria-label="Remove" onClick={() => onChange(lines.filter((_, j) => j !== i))}>✕</button>
+          <button type="button" className="px-1 text-foreground/40" aria-label="Remove" onClick={() => onChange(lines.filter((_, j) => j !== i))}>✕</button>
         </div>
       ))}
     </div>
@@ -340,22 +347,22 @@ function PayslipEditor({ name, value, att, salary, onClose, onDone }: { name: st
   const t = computePay(p)
   const problem = checkPayslip(p)
   return (
-    <Modal open onClose={onClose} title={`${name} · ${periodLabel(p.period)}`}>
+    <Dialog open onOpenChange={(o) => { if (!o) onClose() }}><DialogContent><DialogHeader><DialogTitle>{`${name} · ${periodLabel(p.period)}`}</DialogTitle></DialogHeader>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Basic salary (RM)"><Money value={p.basic} onChange={(n) => set({ basic: n })} /></Field>
           <Field label="Overtime pay (RM)"><Money value={p.overtime} onChange={(n) => set({ overtime: n })} /></Field>
         </div>
         {salary && (
-          <p className="-mt-2 text-xs text-black/60">
+          <p className="-mt-2 text-xs text-foreground/60">
             Salary record: RM {salary.amount.toFixed(2)} (from {salary.from}).{' '}
-            {p.basic === salary.amount ? 'The basic salary above matches it.' : <button type="button" className="underline" onClick={() => set({ basic: salary.amount })}>Use it as the basic salary</button>}
+            {p.basic === salary.amount ? 'The basic salary above matches it.' : <Button variant="link" size="inline" type="button" onClick={() => set({ basic: salary.amount })}>Use it as the basic salary</Button>}
             {' '}It is only a reference; confirm the amount before you save.
           </p>
         )}
         <Lines title="Allowances" placeholder="e.g. Transport" lines={p.allowances} onChange={(l) => set({ allowances: l })} />
         {otTotalMin > 0 && (
-          <div className="rounded-xl border border-black/10 p-3 text-xs text-black/70">
+          <div className="rounded-xl border border-foreground/10 p-3 text-xs text-foreground/70">
             <div>
               Overtime you approved: <b>{(att.ot.normal_min / 60).toFixed(2)} h</b> on working days
               {att.ot.rest_day_min.length ? <>, <b>{att.ot.rest_day_min.length}</b> Friday(s) worked</> : null}
@@ -363,18 +370,18 @@ function PayslipEditor({ name, value, att, salary, onClose, onDone }: { name: st
             </div>
             <div className="mt-1">
               Hourly rate = basic ÷ {DAILY_RATE_DIVISOR} ÷ {NORMAL_HOURS}. Working day 1.5×; Friday ½ day (up to 4 h) or 1 day, 2× after 8 h; public holiday 2 days, 3× after 8 h.{' '}
-              <button type="button" className="font-semibold text-ink underline" onClick={() => { setFollowOt(true); setP(withOvertime(p, att.ot)) }}>
+              <Button variant="link" size="inline" type="button" onClick={() => { setFollowOt(true); setP(withOvertime(p, att.ot)) }}>
                 {otCount(p.allowances) ? 'Recalculate overtime' : 'Add overtime suggestion'}
-              </button>
+              </Button>
             </div>
           </div>
         )}
         <div>
-          <div className="mb-1 text-xs font-semibold uppercase text-black/50">Statutory (from your accountant or the official tables)</div>
+          <div className="mb-1 text-xs font-semibold uppercase text-foreground/50">Statutory (from your accountant or the official tables)</div>
           <div className="grid grid-cols-[1fr_7rem_7rem] items-center gap-2 text-sm">
             <span />
-            <span className="text-xs text-black/50">Employee</span>
-            <span className="text-xs text-black/50">Employer</span>
+            <span className="text-xs text-foreground/50">Employee</span>
+            <span className="text-xs text-foreground/50">Employer</span>
             {STATUTORY_FIELDS.map((f) => (
               <div key={f.key} className="contents">
                 <span>{f.label}</span>
@@ -387,7 +394,7 @@ function PayslipEditor({ name, value, att, salary, onClose, onDone }: { name: st
             <span />
           </div>
         </div>
-        <div className="rounded-xl border border-black/10 p-3 text-xs text-black/70">
+        <div className="rounded-xl border border-foreground/10 p-3 text-xs text-foreground/70">
           <div>
             Attendance {periodLabel(p.period)}{att.partial ? ' (up to today)' : ''}: <b>{att.absent}</b> absent, <b>{att.unpaid}</b> unpaid or emergency leave.
             {' '}Annual leave, medical leave and lateness are not deducted.
@@ -400,9 +407,9 @@ function PayslipEditor({ name, value, att, salary, onClose, onDone }: { name: st
                   ? `A deduction (basic ÷ ${DAILY_RATE_DIVISOR} per day) will be suggested once the basic salary is entered.`
                   : 'Suggestion not used.'}{' '}
               {!(follow && !hasAuto) && (
-                <button type="button" className="font-semibold text-ink underline" onClick={suggest}>
+                <Button variant="link" size="inline" type="button" onClick={suggest}>
                   {hasAuto ? 'Recalculate' : 'Add suggestion'}
-                </button>
+                </Button>
               )}
             </div>
           ) : null}
@@ -410,7 +417,7 @@ function PayslipEditor({ name, value, att, salary, onClose, onDone }: { name: st
         </div>
         <Lines title="Other deductions" placeholder="e.g. Salary advance" lines={p.deductions} onChange={(l) => set({ deductions: l })} />
         <Field label="Note on payslip (optional)"><Textarea rows={2} value={p.note} onChange={(e) => set({ note: e.target.value })} /></Field>
-        <div className="rounded-xl bg-black/5 p-3 text-sm">
+        <div className="rounded-xl bg-foreground/5 p-3 text-sm">
           <div className="flex justify-between"><span>Gross pay</span><span>{formatRM(t.gross)}</span></div>
           <div className="flex justify-between"><span>Total deductions</span><span>− {formatRM(t.total_deductions)}</span></div>
           <div className="mt-1 flex justify-between text-base font-semibold"><span>Net pay</span><span>{formatRM(t.net)}</span></div>
@@ -422,7 +429,7 @@ function PayslipEditor({ name, value, att, salary, onClose, onDone }: { name: st
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
         </div>
       </div>
-    </Modal>
+    </DialogContent></Dialog>
   )
 }
 
@@ -468,36 +475,36 @@ function PayslipModal({ slip, profile, details, onClose }: { slip: Payslip; prof
     <div className="flex justify-between py-0.5"><span>{l.label}</span><span>{formatRM(l.amount)}</span></div>
   )
   return (
-    <Modal open onClose={onClose} title={`Payslip · ${periodLabel(slip.period)}`}>
+    <Dialog open onOpenChange={(o) => { if (!o) onClose() }}><DialogContent><DialogHeader><DialogTitle>{`Payslip · ${periodLabel(slip.period)}`}</DialogTitle></DialogHeader>
       <div className="space-y-3 text-sm">
-        {slip.status === 'draft' && <Pill tone="yellow">Draft: staff cannot see this yet</Pill>}
+        {slip.status === 'draft' && <Badge variant="yellow">Draft: staff cannot see this yet</Badge>}
         <div>
           <div className="font-semibold">{who.name}</div>
-          <div className="text-xs text-black/60">{[who.job, who.ic && `IC ${who.ic}`, who.bank].filter(Boolean).join(' · ')}</div>
+          <div className="text-xs text-foreground/60">{[who.job, who.ic && `IC ${who.ic}`, who.bank].filter(Boolean).join(' · ')}</div>
         </div>
         <div>
-          <div className="text-xs font-semibold uppercase text-black/50">Earnings</div>
+          <div className="text-xs font-semibold uppercase text-foreground/50">Earnings</div>
           {earnings.map((l, i) => <Row key={i} l={l} />)}
-          <div className="flex justify-between border-t border-black/10 pt-1 font-medium"><span>Gross pay</span><span>{formatRM(slip.gross)}</span></div>
+          <div className="flex justify-between border-t border-foreground/10 pt-1 font-medium"><span>Gross pay</span><span>{formatRM(slip.gross)}</span></div>
         </div>
         <div>
-          <div className="text-xs font-semibold uppercase text-black/50">Deductions</div>
-          {deductions.length ? deductions.map((l, i) => <Row key={i} l={l} />) : <p className="text-black/40">None</p>}
-          <div className="flex justify-between border-t border-black/10 pt-1 font-medium"><span>Total deductions</span><span>{formatRM(slip.total_deductions)}</span></div>
+          <div className="text-xs font-semibold uppercase text-foreground/50">Deductions</div>
+          {deductions.length ? deductions.map((l, i) => <Row key={i} l={l} />) : <p className="text-foreground/40">None</p>}
+          <div className="flex justify-between border-t border-foreground/10 pt-1 font-medium"><span>Total deductions</span><span>{formatRM(slip.total_deductions)}</span></div>
         </div>
         <div className="flex justify-between rounded-xl bg-ink p-3 text-base font-semibold text-white"><span>Net pay</span><span className="text-brand">{formatRM(slip.net)}</span></div>
         {employer.length > 0 && (
-          <div className="text-xs text-black/60">
-            <div className="font-semibold uppercase text-black/50">Paid by the company on top of your salary</div>
+          <div className="text-xs text-foreground/60">
+            <div className="font-semibold uppercase text-foreground/50">Paid by the company on top of your salary</div>
             {employer.map((l, i) => <Row key={i} l={l} />)}
           </div>
         )}
-        {slip.note && <p className="text-xs text-black/60">{slip.note}</p>}
-        {slip.paid_at && <p className="text-xs text-black/50">Paid {formatDate(slip.paid_at)}</p>}
+        {slip.note && <p className="text-xs text-foreground/60">{slip.note}</p>}
+        {slip.paid_at && <p className="text-xs text-foreground/50">Paid {formatDate(slip.paid_at)}</p>}
         <ErrorBox error={act.error} />
         <Button variant="dark" busy={act.busy} onClick={() => void act.run(() => downloadPayslipPdf(slip, who))}>Download PDF</Button>
       </div>
-    </Modal>
+    </DialogContent></Dialog>
   )
 }
 
@@ -562,25 +569,25 @@ export function MyPayslips() {
     <div className="space-y-4">
       <PageHeader title="My payslips" subtitle="Only you and the Owner can see these. A payslip shows here after the salary is paid." />
       <ErrorBox error={slips.error} />
-      <Card>
+      <Card><CardContent>
         {!slips.data ? (
-          <Spinner />
+          <Loading />
         ) : slips.data.length === 0 ? (
-          <Empty>No payslips yet.</Empty>
+          <Empty><EmptyDescription>No payslips yet.</EmptyDescription></Empty>
         ) : (
-          <ul className="divide-y divide-black/5">
+          <ul className="divide-y divide-foreground/5">
             {slips.data.map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <div className="font-medium">{periodLabel(s.period)}</div>
-                  <div className="text-xs text-black/50">Paid {formatDate(s.paid_at)} · net {formatRM(s.net)}</div>
+                  <div className="text-xs text-foreground/50">Paid {formatDate(s.paid_at)} · net {formatRM(s.net)}</div>
                 </div>
                 <Button variant="outline" onClick={() => setView(s)}>View / PDF</Button>
               </li>
             ))}
           </ul>
         )}
-      </Card>
+      </CardContent></Card>
       {view && <PayslipModal slip={view} profile={profile} details={details.data ?? null} onClose={() => setView(null)} />}
     </div>
   )

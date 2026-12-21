@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { Layout } from './components/Layout'
-import { Spinner } from './components/ui'
+import { Loading } from '@/components/app'
 import { minLevelFor } from './lib/nav'
 import { can, type Module } from './lib/permissions'
 import Home from './pages/Home'
@@ -29,7 +29,7 @@ import { CalculatorPage, NoAccess, NotFound, ProfilePage } from './pages/Simple'
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
   const loc = useLocation()
-  if (loading) return <Spinner />
+  if (loading) return <Loading />
   if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />
   return children
 }

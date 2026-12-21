@@ -19,7 +19,7 @@ export default function OrdersLayout() {
             key={t.to}
             to={t.to}
             end
-            className={({ isActive }) => `whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium ${isActive ? 'bg-ink text-white' : 'bg-white text-black/70 hover:bg-black/5'}`}
+            className={({ isActive }) => `whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium ${isActive ? 'bg-ink text-white dark:bg-foreground dark:text-background' : 'bg-card text-foreground/70 hover:bg-foreground/5'}`}
           >
             {t.label}
           </NavLink>

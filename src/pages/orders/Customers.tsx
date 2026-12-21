@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, Card, Empty, ErrorBox, Field, Input, Modal, PageHeader, Spinner, Textarea } from '../../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Empty, EmptyDescription } from '@/components/ui/empty'
+import { Field, ErrorBox, Loading, PageHeader } from '@/components/app'
 import { api } from '../../data/api'
 import type { Customer } from '../../lib/types'
 import { useAction, useAsync } from '../../lib/useAsync'
@@ -14,18 +20,18 @@ export default function Customers() {
   return (
     <div className="space-y-4">
       <PageHeader title="Customers" action={<Button onClick={() => setEdit({ name: '', phone: '', company: '', notes: '' })}>+ New customer</Button>} />
-      <Card>
+      <Card><CardContent>
         <Input type="search" placeholder="Search name, phone or company" value={q} onChange={(e) => setQ(e.target.value)} />
-      </Card>
+      </CardContent></Card>
       <ErrorBox error={error} />
-      <Card>
-        {loading ? <Spinner /> : !data?.length ? <Empty>No customers found.</Empty> : (
-          <div className="divide-y divide-black/5">
+      <Card><CardContent>
+        {loading ? <Loading /> : !data?.length ? <Empty><EmptyDescription>No customers found.</EmptyDescription></Empty> : (
+          <div className="divide-y divide-foreground/5">
             {data.map((c) => (
               <div key={c.id} className="flex items-center justify-between gap-2 py-3">
                 <div className="min-w-0">
                   <div className="font-semibold">{c.name}</div>
-                  <div className="text-xs text-black/60">{[c.phone, c.company].filter(Boolean).join(' · ') || '–'}</div>
+                  <div className="text-xs text-foreground/60">{[c.phone, c.company].filter(Boolean).join(' · ') || '–'}</div>
                 </div>
                 <div className="flex shrink-0 gap-1">
                   <Link to={`/orders/list/completed?q=${encodeURIComponent(c.name)}`} className="rounded-lg px-2 py-1 text-xs font-semibold underline">History</Link>
@@ -36,8 +42,8 @@ export default function Customers() {
             ))}
           </div>
         )}
-      </Card>
-      <Modal open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? 'Edit customer' : 'New customer'}>
+      </CardContent></Card>
+      <Dialog open={!!edit} onOpenChange={(o) => { if (!o) setEdit(null) }}><DialogContent><DialogHeader><DialogTitle>{edit?.id ? 'Edit customer' : 'New customer'}</DialogTitle></DialogHeader>
         {edit && (
           <div className="space-y-3">
             <Field label="Name *"><Input value={edit.name ?? ''} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
@@ -50,7 +56,7 @@ export default function Customers() {
             </Button>
           </div>
         )}
-      </Modal>
+      </DialogContent></Dialog>
     </div>
   )
 }

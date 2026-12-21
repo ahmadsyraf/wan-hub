@@ -8,7 +8,11 @@ import { StaffDashboard } from './StaffDashboard'
 import { SalarySimulator } from './StaffPay'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useMe } from '../../auth/AuthContext'
-import { Card, Empty, ErrorBox, Input, PageHeader, Pill, Spinner } from '../../components/ui'
+import { Card, CardHeader, CardTitle, CardAction, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Empty, EmptyDescription } from '@/components/ui/empty'
+import { ErrorBox, Loading, PageHeader } from '@/components/app'
 import { api } from '../../data/api'
 import { addDays, DAY_STATUS_LABELS, DAY_STATUS_TONE, hoursText, klDay, klTime, type DayRow } from '../../lib/attendance'
 import { ROLE_LABELS } from '../../lib/permissions'
@@ -37,31 +41,31 @@ export function StaffList() {
       <PageHeader title="Staff" subtitle={`${staff.length} active staff (Owner not counted) · accounts are added in Settings › Users`} />
       <ErrorBox error={error} />
       {!!pending.data?.length && (
-        <Card title={`Overtime waiting for approval (${pending.data.length})`}>
-          <div className="divide-y divide-black/5">{pending.data.map((r) => <OvertimeRow key={r.id} r={r} isOwner showName onChange={() => void pending.reload()} />)}</div>
-        </Card>
+        <Card><CardHeader><CardTitle>{`Overtime waiting for approval (${pending.data.length})`}</CardTitle></CardHeader><CardContent>
+          <div className="divide-y divide-foreground/5">{pending.data.map((r) => <OvertimeRow key={r.id} r={r} isOwner showName onChange={() => void pending.reload()} />)}</div>
+        </CardContent></Card>
       )}
       <StaffDashboard />
       <SalarySimulator />
       <Input className="max-w-xs" placeholder="Search name or job title" value={q} onChange={(e) => setQ(e.target.value)} />
-      <Card>
-        {!profiles ? <Spinner /> : (
-          <div className="divide-y divide-black/5">
+      <Card><CardContent>
+        {!profiles ? <Loading /> : (
+          <div className="divide-y divide-foreground/5">
             {list.map((p) => {
               const r = row(p.id)
               return (
-                <Link key={p.id} to={`/staff/${p.id}`} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:bg-black/[0.02]">
+                <Link key={p.id} to={`/staff/${p.id}`} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:bg-foreground/[0.02]">
                   <div className="flex items-center gap-3">
                     <Avatar userId={p.id} name={p.full_name} />
                     <div>
-                      <div className="font-semibold">{p.full_name} {!p.active && <Pill tone="red">Deactivated</Pill>}{(() => { const st = det(p.id)?.employment_status; return st && st !== 'confirmed' ? <> <Pill tone={st === 'probation' ? 'yellow' : 'zinc'}>{EMPLOYMENT_STATUS[st]}</Pill></> : null })()}</div>
-                      <div className="text-xs text-black/50">{det(p.id)?.employee_no ? `${det(p.id)?.employee_no} · ` : ''}{p.job_title || '–'} · {p.department || '–'} · {ROLE_LABELS[p.role]}</div>
+                      <div className="font-semibold">{p.full_name} {!p.active && <Badge variant="red">Deactivated</Badge>}{(() => { const st = det(p.id)?.employment_status; return st && st !== 'confirmed' ? <> <Badge variant={st === 'probation' ? 'yellow' : 'zinc'}>{EMPLOYMENT_STATUS[st]}</Badge></> : null })()}</div>
+                      <div className="text-xs text-foreground/50">{det(p.id)?.employee_no ? `${det(p.id)?.employee_no} · ` : ''}{p.job_title || '–'} · {p.department || '–'} · {ROLE_LABELS[p.role]}</div>
                     </div>
                   </div>
                   {r && (
                     <div className="flex items-center gap-2 text-sm">
-                      {r.in && <span className="text-black/60">in {fmt12(klTime(r.in.at))}</span>}
-                      <Pill tone={DAY_STATUS_TONE[r.status]}>{DAY_STATUS_LABELS[r.status]}</Pill>
+                      {r.in && <span className="text-foreground/60">in {fmt12(klTime(r.in.at))}</span>}
+                      <Badge variant={DAY_STATUS_TONE[r.status]}>{DAY_STATUS_LABELS[r.status]}</Badge>
                     </div>
                   )}
                 </Link>
@@ -69,7 +73,7 @@ export function StaffList() {
             })}
           </div>
         )}
-      </Card>
+      </CardContent></Card>
     </div>
   )
 }
@@ -92,48 +96,48 @@ function StaffRecord({ userId, isOwner }: { userId: string; isOwner: boolean }) 
   const { data: sites } = useAsync(() => api.listSiteCheckins({ userId, from, to: today }), [userId, from])
   const [correct, setCorrect] = useState<DayRow | null>(null)
   const p = (profiles ?? []).find((x) => x.id === userId)
-  if (!profiles) return <Spinner />
-  if (!p) return <Empty>Staff not found.</Empty>
+  if (!profiles) return <Loading />
+  if (!p) return <Empty><EmptyDescription>Staff not found.</EmptyDescription></Empty>
   const hist = (rows ?? []).filter((r) => r.status !== 'upcoming').reverse()
   const sum = (serverSum.data ?? []).find((x) => x.user_id === userId) // worked out on the server (migration 0014), same rules as the table below
   return (
     <div className="space-y-4">
-      {isOwner && <div className="text-sm"><Link to="/staff" className="text-black/60 underline">Staff</Link> / {p.full_name}</div>}
-      <PageHeader title={p.full_name} subtitle={`${p.job_title || '–'} · ${p.department || '–'} · ${ROLE_LABELS[p.role]}`} action={!p.active && <Pill tone="red">Deactivated</Pill>} />
+      {isOwner && <div className="text-sm"><Link to="/staff" className="text-foreground/60 underline">Staff</Link> / {p.full_name}</div>}
+      <PageHeader title={p.full_name} subtitle={`${p.job_title || '–'} · ${p.department || '–'} · ${ROLE_LABELS[p.role]}`} action={!p.active && <Badge variant="red">Deactivated</Badge>} />
       <ErrorBox error={error} />
-      <Card title="Profile">
+      <Card><CardHeader><CardTitle>Profile</CardTitle></CardHeader><CardContent>
         {isOwner && <div className="mb-4"><PhotoEditor userId={p.id} name={p.full_name} /></div>}
         <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
           {[[isIdLogin(p.email) ? 'Login ID' : 'Email', loginLabel(p.email)], ['Phone', p.phone || '–'], ['Access role', ROLE_LABELS[p.role]]].map(([k, v]) => (
-            <div key={k}><dt className="text-xs font-semibold uppercase text-black/50">{k}</dt><dd>{v}</dd></div>
+            <div key={k}><dt className="text-xs font-semibold uppercase text-foreground/50">{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
-      </Card>
+      </CardContent></Card>
       <StaffHr userId={userId} isOwner={isOwner} role={p.role} />
       {sum && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {[['Present', sum.present], ['Late', sum.late], ['Absent', sum.absent], ['On leave', sum.on_leave], ['Worked', hoursText(sum.worked_min)]].map(([k, v]) => (
-            <div key={k as string} className="rounded-2xl bg-white p-4"><div className="text-2xl font-bold">{v}</div><div className="text-sm text-black/60">{k}</div></div>
+            <div key={k as string} className="rounded-2xl bg-card p-4"><div className="text-2xl font-bold">{v}</div><div className="text-sm text-foreground/60">{k}</div></div>
           ))}
         </div>
       )}
-      <Card title="Attendance" action={<DatePicker allowClosed className="w-60" label="From" value={from} max={today} onChange={(d) => setFrom(d || addDays(today, -30))} />}>
-        {!rows ? <Spinner /> : <HistoryTable rows={hist} onCorrect={isOwner ? setCorrect : undefined} />}
-      </Card>
-      <Card title="Leave">
+      <Card><CardHeader><CardTitle>Attendance</CardTitle><CardAction>{<DatePicker allowClosed className="w-60" label="From" value={from} max={today} onChange={(d) => setFrom(d || addDays(today, -30))} />}</CardAction></CardHeader><CardContent>
+        {!rows ? <Loading /> : <HistoryTable rows={hist} onCorrect={isOwner ? setCorrect : undefined} />}
+      </CardContent></Card>
+      <Card><CardHeader><CardTitle>Leave</CardTitle></CardHeader><CardContent>
         <LeaveList list={leave ?? []} closed={closed} onDecide={isOwner ? (lid, ok) => void api.decideLeave(lid, ok, '').then(() => reloadLeave()) : undefined} />
-      </Card>
+      </CardContent></Card>
       {!!sites?.length && (
-        <Card title="Installation site check-ins">
-          <div className="divide-y divide-black/5 text-sm">
+        <Card><CardHeader><CardTitle>Installation site check-ins</CardTitle></CardHeader><CardContent>
+          <div className="divide-y divide-foreground/5 text-sm">
             {sites.map((c) => (
               <div key={c.id} className="flex justify-between py-2">
                 <div>{c.work_date} · {c.kind === 'in' ? 'in' : 'out'} · <Link className="font-mono underline" to={`/orders/${c.order_id}`}>{c.order_no}</Link></div>
-                <div className="text-black/60">{fmt12(klTime(c.at))}</div>
+                <div className="text-foreground/60">{fmt12(klTime(c.at))}</div>
               </div>
             ))}
           </div>
-        </Card>
+        </CardContent></Card>
       )}
       {correct && <CorrectModal row={correct} name={p.full_name} onClose={() => setCorrect(null)} onDone={reload} />}
     </div>

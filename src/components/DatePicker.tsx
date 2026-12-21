@@ -77,21 +77,21 @@ export function DatePicker({
           setMonth((value || (min && min > today ? min : today)).slice(0, 7))
           setOpen(!open)
         }}
-        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-black/15 bg-white px-3 py-2 text-left text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/40"
+        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-foreground/15 bg-card px-3 py-2 text-left text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/40"
       >
-        <span className={`truncate whitespace-nowrap ${value ? '' : 'text-black/40'}`}>{value ? fmtPickerDay(value) : placeholder}</span>
-        <span aria-hidden className="text-black/50">📅</span>
+        <span className={`truncate whitespace-nowrap ${value ? '' : 'text-foreground/40'}`}>{value ? fmtPickerDay(value) : placeholder}</span>
+        <span aria-hidden className="text-foreground/50">📅</span>
       </button>
       {/* Lets a surrounding <form> enforce `required` without a native date input. */}
       {required && <input tabIndex={-1} aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-0 opacity-0" value={value} required onChange={() => {}} />}
       {open && (
-        <div role="dialog" aria-label="Choose a date" className="absolute left-0 z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-black/10 bg-white p-3 shadow-xl">
+        <div role="dialog" aria-label="Choose a date" className="absolute left-0 z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-foreground/10 bg-card p-3 shadow-xl">
           <div className="mb-2 flex items-center justify-between">
-            <button type="button" className="rounded-lg px-2 py-1 hover:bg-black/5 disabled:opacity-30" aria-label="Previous month" disabled={!!min && shiftMonth(month, -1) < min.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, -1))}>‹</button>
+            <button type="button" className="rounded-lg px-2 py-1 hover:bg-foreground/5 disabled:opacity-30" aria-label="Previous month" disabled={!!min && shiftMonth(month, -1) < min.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, -1))}>‹</button>
             <span className="text-sm font-semibold">{monthTitle(month)}</span>
-            <button type="button" className="rounded-lg px-2 py-1 hover:bg-black/5 disabled:opacity-30" aria-label="Next month" disabled={!!max && shiftMonth(month, 1) > max.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, 1))}>›</button>
+            <button type="button" className="rounded-lg px-2 py-1 hover:bg-foreground/5 disabled:opacity-30" aria-label="Next month" disabled={!!max && shiftMonth(month, 1) > max.slice(0, 7)} onClick={() => setMonth(shiftMonth(month, 1))}>›</button>
           </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-black/40">
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-foreground/40">
             {WEEKDAYS.map((w) => <div key={w} className={w === 'Fri' && !allowClosed ? 'text-red-400' : ''}>{w}</div>)}
           </div>
           <div className="mt-1 grid grid-cols-7 gap-1">
@@ -112,15 +112,15 @@ export function DatePicker({
                     setOpen(false)
                   }}
                   className={`h-9 rounded-lg text-sm ${
-                    sel ? 'bg-brand font-semibold text-ink' : why ? 'cursor-not-allowed text-black/25 line-through' : 'hover:bg-black/5'
-                  } ${d === today && !sel ? 'ring-1 ring-black/40' : ''} ${why === 'Public holiday' ? 'bg-red-50' : ''}`}
+                    sel ? 'bg-brand font-semibold text-ink' : why ? 'cursor-not-allowed text-foreground/25 line-through' : 'hover:bg-foreground/5'
+                  } ${d === today && !sel ? 'ring-1 ring-foreground/40' : ''} ${why === 'Public holiday' ? 'bg-red-50' : ''}`}
                 >
                   {Number(d.slice(8))}
                 </button>
               )
             })}
           </div>
-          <div className="mt-2 flex items-center justify-between text-[11px] text-black/50">
+          <div className="mt-2 flex items-center justify-between text-[11px] text-foreground/50">
             <span>{allowClosed ? 'Fridays and public holidays are allowed here (overtime).' : 'Fridays and public holidays cannot be chosen.'}</span>
             {value && !required && (
               <button type="button" className="underline" onClick={() => { onChange(''); setOpen(false) }}>Clear</button>

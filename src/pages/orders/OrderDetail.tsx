@@ -5,7 +5,17 @@ import { ScheduleDateTime } from '../../components/ScheduleDateTime'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMe } from '../../auth/AuthContext'
-import { Button, Card, Empty, ErrorBox, Field, Input, Modal, PageHeader, Pill, Select, Spinner, StatusBadge, Textarea, Toggle } from '../../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardAction, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Empty, EmptyDescription } from '@/components/ui/empty'
+import { Field, ErrorBox, Loading, PageHeader, StatusBadge } from '@/components/app'
 import { api } from '../../data/api'
 import { durationText, formatDateTime, formatRM, fromLocalInput, toLocalInput } from '../../lib/format'
 import { can, type PermissionMap } from '../../lib/permissions'
@@ -24,7 +34,7 @@ export default function OrderDetail() {
   const { data: lookupData } = useAsync(() => api.listLookups(), [], false)
   const lookups = lookupData ?? []
 
-  if (loading && !o) return <Spinner />
+  if (loading && !o) return <Loading />
   if (!o) return <ErrorBox error={error ?? 'Order not found'} />
 
   const perms = me.permissions
@@ -34,15 +44,15 @@ export default function OrderDetail() {
   return (
     <div className="space-y-4">
       <div className="text-sm">
-        <Link to="/orders" className="text-black/60 underline">Orders</Link> / <span className="font-mono">{o.order_no}</span>
+        <Link to="/orders" className="text-foreground/60 underline">Orders</Link> / <span className="font-mono">{o.order_no}</span>
       </div>
       <PageHeader
         title={o.title}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-mono">{o.order_no}</span> · {o.customer_name}
-            {o.priority === 'urgent' && <Pill tone="yellow">Urgent</Pill>}
-            {overdue && <Pill tone="red">Overdue</Pill>}
+            {o.priority === 'urgent' && <Badge variant="yellow">Urgent</Badge>}
+            {overdue && <Badge variant="red">Overdue</Badge>}
           </span>
         }
         action={<StatusBadge status={o.status} />}
@@ -100,14 +110,14 @@ function StatusActions({ o, perms, userId, lookups, staff, onDone }: { o: Detail
 
   if (!isOpen(o.status) && ts.length === 0) return null
   return (
-    <Card>
+    <Card><CardContent>
       <div className="flex flex-wrap items-center gap-2">
         {canStartDesign && (
           <Button variant="dark" busy={busy && !pending} onClick={() => void run(async () => { await api.startDesign(o.id); onDone() })}>
             Start design
           </Button>
         )}
-        {main.length === 0 && !canStartDesign && <span className="text-sm text-black/60">No status change available for you at this stage.</span>}
+        {main.length === 0 && !canStartDesign && <span className="text-sm text-foreground/60">No status change available for you at this stage.</span>}
         {main.map((t) => (
           <Button key={t.to} onClick={() => (t.noteRequired ? setPending(t) : void go(t, ''))} busy={busy && !pending}>
             {t.label}
@@ -125,25 +135,25 @@ function StatusActions({ o, perms, userId, lookups, staff, onDone }: { o: Detail
         ))}
       </div>
       {!pending && <div className="mt-2"><ErrorBox error={error} /></div>}
-      <Modal open={!!pending} onClose={() => setPending(null)} title={pending?.label ?? ''}>
+      <Dialog open={!!pending} onOpenChange={(o) => { if (!o) setPending(null) }}><DialogContent><DialogHeader><DialogTitle>{pending?.label ?? ''}</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <p className="text-sm">
             {STATUS_LABELS[o.status]} → <b>{pending && STATUS_LABELS[pending.to]}</b>
           </p>
           {list && (
             <Field label="Reason (required)">
-              <Select value={reason} onChange={(e) => setReason(e.target.value)}>
+              <NativeSelect value={reason} onChange={(e) => setReason(e.target.value)}>
                 <option value="">Choose a reason…</option>
                 {activeOf(lookups, list).map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-              </Select>
+              </NativeSelect>
             </Field>
           )}
           {list === 'revision_reason' && lookups.find((l) => l.list === list && l.key === reason)?.attrs.counts_against_staff === true && (
             <Field label="Whose mistake?" hint="Automatic if there is one designer on the job">
-              <Select value={who} onChange={(e) => setWho(e.target.value)}>
+              <NativeSelect value={who} onChange={(e) => setWho(e.target.value)}>
                 <option value="">Automatic</option>
                 {staff.filter((s) => s.active).map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
-              </Select>
+              </NativeSelect>
             </Field>
           )}
           <Field label="Note (required)" hint={pending?.noteHint}>
@@ -154,9 +164,9 @@ function StatusActions({ o, perms, userId, lookups, staff, onDone }: { o: Detail
             Confirm
           </Button>
         </div>
-      </Modal>
+      </DialogContent></Dialog>
       <DelayModal open={delayOpen} onClose={() => setDelayOpen(false)} o={o} lookups={lookups} staff={staff} onDone={onDone} />
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -177,35 +187,35 @@ function DetailsCard({ o, canEdit, lookups, staff, onDone }: { o: Detail; canEdi
 
   if (edit)
     return (
-      <Card title="Edit details">
+      <Card><CardHeader><CardTitle>Edit details</CardTitle></CardHeader><CardContent>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2"><Field label="Title"><Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field></div>
           <ScheduleDateTime label="Deadline (Malaysia time)" value={f.deadline} onChange={(v) => setF({ ...f, deadline: v })} kinds={['printing', 'operating']} excludeOrderId={o.id} defaultTime="last" />
           {f.deadline !== toLocalInput(o.deadline) && (
             <>
               <Field label="Why is the deadline changing?">
-                <Select value={dReason} onChange={(e) => setDReason(e.target.value)}>
+                <NativeSelect value={dReason} onChange={(e) => setDReason(e.target.value)}>
                   <option value="">Choose a reason</option>
                   {activeOf(lookups, 'deadline_reason').map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-                </Select>
+                </NativeSelect>
               </Field>
               <Field label="Details (optional)"><Input value={dNote} onChange={(e) => setDNote(e.target.value)} /></Field>
             </>
           )}
           <Field label="Job complexity">
-            <Select value={f.complexity} onChange={(e) => setF({ ...f, complexity: e.target.value })}>
+            <NativeSelect value={f.complexity} onChange={(e) => setF({ ...f, complexity: e.target.value })}>
               <option value="">Not set</option>
               {activeOf(lookups, 'complexity').map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-            </Select>
+            </NativeSelect>
           </Field>
           <Field label="Priority">
-            <Select value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value as Priority })}>
+            <NativeSelect value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value as Priority })}>
               <option value="normal">Normal</option>
               <option value="urgent">Urgent</option>
-            </Select>
+            </NativeSelect>
           </Field>
-          <Toggle label="Needs design" checked={f.needs_design} disabled={o.status !== 'new'} onChange={(v) => setF({ ...f, needs_design: v })} />
-          <Toggle label="Needs installation" checked={f.needs_installation} disabled={['installation', 'ready_for_collection', 'completed', 'cancelled'].includes(o.status)} onChange={(v) => setF({ ...f, needs_installation: v })} />
+          <Label className="min-h-11 gap-3 font-normal"><Switch checked={f.needs_design} onCheckedChange={(v) => setF({ ...f, needs_design: v })} disabled={o.status !== 'new'} />Needs design</Label>
+          <Label className="min-h-11 gap-3 font-normal"><Switch checked={f.needs_installation} onCheckedChange={(v) => setF({ ...f, needs_installation: v })} disabled={['installation', 'ready_for_collection', 'completed', 'cancelled'].includes(o.status)} />Needs installation</Label>
           <div className="sm:col-span-2"><Field label="Notes"><Textarea value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field></div>
         </div>
         <div className="mt-3"><ErrorBox error={error} /></div>
@@ -216,13 +226,13 @@ function DetailsCard({ o, canEdit, lookups, staff, onDone }: { o: Detail; canEdi
             setEdit(false); onDone() })}>Save</Button>
           <Button variant="ghost" onClick={() => setEdit(false)}>Cancel</Button>
         </div>
-      </Card>
+      </CardContent></Card>
     )
 
   return (
-    <Card title="Details" action={canEdit && <Button variant="ghost" onClick={() => setEdit(true)}>Edit</Button>}>
+    <Card><CardHeader><CardTitle>Details</CardTitle><CardAction>{canEdit && <Button variant="ghost" onClick={() => setEdit(true)}>Edit</Button>}</CardAction></CardHeader><CardContent>
       <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
-        <Info k="Customer" v={o.customer ? <>{o.customer.name}<div className="text-xs text-black/60">{[o.customer.phone, o.customer.company].filter(Boolean).join(' · ')}</div></> : o.customer_name} />
+        <Info k="Customer" v={o.customer ? <>{o.customer.name}<div className="text-xs text-foreground/60">{[o.customer.phone, o.customer.company].filter(Boolean).join(' · ')}</div></> : o.customer_name} />
         <Info k="Deadline" v={<span className={isOverdue(o) ? 'font-semibold text-red-600' : ''}>{formatDateTime(o.deadline)}</span>} />
         {o.original_deadline && o.original_deadline !== o.deadline && <Info k="Original deadline" v={formatDateTime(o.original_deadline)} />}
         <Info k="Complexity" v={o.complexity ? labelOf(lookups, 'complexity', o.complexity) : 'Not set'} />
@@ -231,9 +241,9 @@ function DetailsCard({ o, canEdit, lookups, staff, onDone }: { o: Detail; canEdi
         <Info k="Installation" v={o.needs_installation ? 'Needed' : 'Collection / delivery'} />
         {approvalWait > 0 && <Info k="Waiting for customer" v={durationText(approvalWait)} />}
       </dl>
-      {o.notes && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-black/[0.03] p-3 text-sm">{o.notes}</p>}
+      {o.notes && <p className="mt-3 whitespace-pre-wrap rounded-xl bg-foreground/[0.03] p-3 text-sm">{o.notes}</p>}
       <DeadlineHistory o={o} lookups={lookups} staff={staff} />
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -255,7 +265,7 @@ function customerWaitMs(o: Detail): number {
 
 const Info = ({ k, v }: { k: string; v: React.ReactNode }) => (
   <div>
-    <dt className="text-xs font-semibold uppercase text-black/50">{k}</dt>
+    <dt className="text-xs font-semibold uppercase text-foreground/50">{k}</dt>
     <dd>{v}</dd>
   </div>
 )
@@ -265,7 +275,7 @@ function ItemsCard({ o, canEdit, onDone }: { o: Detail; canEdit: boolean; onDone
   const [items, setItems] = useState<ItemDraft[]>(o.items)
   const { busy, error, run } = useAction()
   return (
-    <Card title="Items & specifications" action={canEdit && !edit && <Button variant="ghost" onClick={() => { setItems(o.items); setEdit(true) }}>Edit</Button>}>
+    <Card><CardHeader><CardTitle>Items & specifications</CardTitle><CardAction>{canEdit && !edit && <Button variant="ghost" onClick={() => { setItems(o.items); setEdit(true) }}>Edit</Button>}</CardAction></CardHeader><CardContent>
       {edit ? (
         <>
           <ItemsEditor items={items} onChange={setItems} />
@@ -276,14 +286,14 @@ function ItemsCard({ o, canEdit, onDone }: { o: Detail; canEdit: boolean; onDone
           </div>
         </>
       ) : o.items.length === 0 ? (
-        <Empty>No items.</Empty>
+        <Empty><EmptyDescription>No items.</EmptyDescription></Empty>
       ) : (
-        <div className="divide-y divide-black/5">
+        <div className="divide-y divide-foreground/5">
           {o.items.map((it) => (
             <div key={it.id} className="py-2">
               <div className="flex justify-between gap-2">
                 <div className="font-semibold">
-                  <span className="mr-2 rounded bg-black/5 px-1.5 py-0.5 text-xs font-medium">{it.product_category}</span>
+                  <span className="mr-2 rounded bg-foreground/5 px-1.5 py-0.5 text-xs font-medium">{it.product_category}</span>
                   {it.product}
                 </div>
                 <div className="whitespace-nowrap font-semibold">
@@ -292,16 +302,16 @@ function ItemsCard({ o, canEdit, onDone }: { o: Detail; canEdit: boolean; onDone
               </div>
               {(it.width || it.material) && (
                 <div className="mt-1 flex flex-wrap gap-1 text-xs">
-                  {it.width && it.height ? <Pill>{it.width} × {it.height} {it.size_unit ?? ''}</Pill> : null}
-                  {it.material ? <Pill>{it.material}</Pill> : null}
+                  {it.width && it.height ? <Badge variant="zinc">{it.width} × {it.height} {it.size_unit ?? ''}</Badge> : null}
+                  {it.material ? <Badge variant="zinc">{it.material}</Badge> : null}
                 </div>
               )}
-              {it.specs && <div className="mt-1 whitespace-pre-wrap text-sm text-black/70">{it.specs}</div>}
+              {it.specs && <div className="mt-1 whitespace-pre-wrap text-sm text-foreground/70">{it.specs}</div>}
             </div>
           ))}
         </div>
       )}
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -318,14 +328,14 @@ function PricingCard({ o, perms, onDone }: { o: Detail; perms: PermissionMap; on
   const subtotal = o.items.reduce((s, i) => s + (Number(prices[i.id]) || 0) * i.quantity, 0)
 
   return (
-    <Card title="Selling price & payment" action={canPrice && !editing && <Button variant="ghost" onClick={() => setEditing(true)}>Edit</Button>}>
-      <p className="mb-3 text-xs text-black/50">Typed by hand until the calculator is added. A snapshot is saved so later rate changes never alter this order.</p>
+    <Card><CardHeader><CardTitle>Selling price & payment</CardTitle><CardAction>{canPrice && !editing && <Button variant="ghost" onClick={() => setEditing(true)}>Edit</Button>}</CardAction></CardHeader><CardContent>
+      <p className="mb-3 text-xs text-foreground/50">Typed by hand until the calculator is added. A snapshot is saved so later rate changes never alter this order.</p>
       {editing ? (
         <div className="space-y-3">
           {o.items.map((i) => (
             <div key={i.id} className="flex items-end gap-2">
               <div className="flex-1 text-sm">
-                {i.product} <span className="text-black/50">× {i.quantity} {i.unit}</span>
+                {i.product} <span className="text-foreground/50">× {i.quantity} {i.unit}</span>
               </div>
               <div className="w-36">
                 <Field label="Unit price (RM)">
@@ -335,7 +345,7 @@ function PricingCard({ o, perms, onDone }: { o: Detail; perms: PermissionMap; on
             </div>
           ))}
           <div className="flex items-end gap-2">
-            <div className="flex-1 text-sm">Discount {!canDiscount && <span className="text-xs text-black/50">(Owner only)</span>}</div>
+            <div className="flex-1 text-sm">Discount {!canDiscount && <span className="text-xs text-foreground/50">(Owner only)</span>}</div>
             <div className="w-36">
               <Input type="number" min={0} step="0.01" value={discount} disabled={!canDiscount} onChange={(e) => setDiscount(e.target.value)} />
             </div>
@@ -346,16 +356,13 @@ function PricingCard({ o, perms, onDone }: { o: Detail; perms: PermissionMap; on
           </div>
           <ErrorBox error={error} />
           <div className="flex gap-2">
-            <Button
-              busy={busy}
-              onClick={() =>
+            <Button busy={busy} onClick={() =>
                 void run(async () => {
                   await api.savePricing(o.id, o.items.map((i) => ({ item_id: i.id, unit_price: Number(prices[i.id]) || 0, amount: 0 })), Number(discount) || 0)
                   setEditing(false)
                   onDone()
                 })
-              }
-            >
+              }>
               Save price
             </Button>
             {p && <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>}
@@ -372,29 +379,29 @@ function PricingCard({ o, perms, onDone }: { o: Detail; perms: PermissionMap; on
               </div>
             )
           })}
-          {p.discount > 0 && <div className="flex justify-between text-black/60"><span>Discount</span><span>− {formatRM(p.discount)}</span></div>}
+          {p.discount > 0 && <div className="flex justify-between text-foreground/60"><span>Discount</span><span>− {formatRM(p.discount)}</span></div>}
           <div className="flex justify-between border-t pt-2 text-base font-bold"><span>Total</span><span>{formatRM(p.total)}</span></div>
-          <div className="text-xs text-black/50">Priced {formatDateTime(p.priced_at)}</div>
+          <div className="text-xs text-foreground/50">Priced {formatDateTime(p.priced_at)}</div>
         </div>
       ) : (
-        <Empty>No selling price yet.</Empty>
+        <Empty><EmptyDescription>No selling price yet.</EmptyDescription></Empty>
       )}
 
       {p && (
         <div className="mt-4 border-t pt-3">
           <div className="grid grid-cols-2 gap-2">
             <Field label="Payment">
-              <Select value={pay} disabled={!canPrice} onChange={(e) => setPay(e.target.value as PaymentStatus)}>
+              <NativeSelect value={pay} disabled={!canPrice} onChange={(e) => setPay(e.target.value as PaymentStatus)}>
                 <option value="unpaid">Unpaid</option>
                 <option value="deposit">Deposit paid</option>
                 <option value="paid">Fully paid</option>
-              </Select>
+              </NativeSelect>
             </Field>
             <Field label="Amount paid (RM)">
               <Input type="number" min={0} step="0.01" value={paid} disabled={!canPrice} onChange={(e) => setPaid(e.target.value)} />
             </Field>
           </div>
-          <div className="mt-1 text-xs text-black/60">Balance: {formatRM(p.total - p.amount_paid)}</div>
+          <div className="mt-1 text-xs text-foreground/60">Balance: {formatRM(p.total - p.amount_paid)}</div>
           {canPrice && (pay !== p.payment_status || Number(paid) !== p.amount_paid) && (
             <Button className="mt-2" busy={busy} onClick={() => void run(async () => { await api.savePayment(o.id, pay, Number(paid) || 0); onDone() })}>
               Save payment
@@ -402,7 +409,7 @@ function PricingCard({ o, perms, onDone }: { o: Detail; perms: PermissionMap; on
           )}
         </div>
       )}
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -413,7 +420,7 @@ function InstallationCard({ o, canEdit, onDone }: { o: Detail; canEdit: boolean;
   const loc = useAction()
   const { busy, error, run } = useAction()
   return (
-    <Card title="Installation" action={canEdit && !edit && <Button variant="ghost" onClick={() => setEdit(true)}>Edit</Button>}>
+    <Card><CardHeader><CardTitle>Installation</CardTitle><CardAction>{canEdit && !edit && <Button variant="ghost" onClick={() => setEdit(true)}>Edit</Button>}</CardAction></CardHeader><CardContent>
       {edit ? (
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2"><Field label="Site name" hint="Short name shown on the Workshop TV, e.g. shop or building name"><Input value={f.site_name} onChange={(e) => setF({ ...f, site_name: e.target.value })} /></Field></div>
@@ -422,8 +429,8 @@ function InstallationCard({ o, canEdit, onDone }: { o: Detail; canEdit: boolean;
           <Field label="Contact phone"><Input type="tel" value={f.contact_phone} onChange={(e) => setF({ ...f, contact_phone: e.target.value })} /></Field>
           <div className="sm:col-span-2"><ScheduleDateTime label="Installation date (Malaysia time)" value={f.scheduled_at} onChange={(v) => setF({ ...f, scheduled_at: v })} kinds={['installation']} excludeOrderId={o.id} /></div>
           <div className="sm:col-span-2"><Field label="Notes"><Textarea rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field></div>
-          <div className="sm:col-span-2 rounded-xl bg-black/5 p-3">
-            <div className="mb-2 text-xs font-semibold uppercase text-black/60">Site location for staff check-in (optional)</div>
+          <div className="sm:col-span-2 rounded-xl bg-foreground/5 p-3">
+            <div className="mb-2 text-xs font-semibold uppercase text-foreground/60">Site location for staff check-in (optional)</div>
             <div className="grid grid-cols-3 gap-2">
               <Field label="Latitude"><Input type="number" step="0.000001" value={f.site_lat ?? ''} onChange={(e) => setF({ ...f, site_lat: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
               <Field label="Longitude"><Input type="number" step="0.000001" value={f.site_lng ?? ''} onChange={(e) => setF({ ...f, site_lng: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
@@ -449,9 +456,9 @@ function InstallationCard({ o, canEdit, onDone }: { o: Detail; canEdit: boolean;
           <Info k="Site check-in" v={i.site_lat != null && i.site_lng != null ? <a className="underline" href={`https://www.google.com/maps?q=${i.site_lat},${i.site_lng}`} target="_blank" rel="noreferrer">Set · {i.site_radius_m ?? 50} m ↗</a> : 'Location not set'} />
         </dl>
       ) : (
-        <Empty>No installation details yet.</Empty>
+        <Empty><EmptyDescription>No installation details yet.</EmptyDescription></Empty>
       )}
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -467,32 +474,32 @@ function FilesCard({ o, perms, onDone }: { o: Detail; perms: PermissionMap; onDo
   })
   const labels: Record<FileKind, string> = { artwork: 'Artwork', approval: 'Approval proof', photo: 'Job photo' }
   return (
-    <Card title="Files">
+    <Card><CardHeader><CardTitle>Files</CardTitle></CardHeader><CardContent>
       {o.files.length === 0 ? (
-        <Empty>No files{!canDesign ? ' you can view' : ''} yet.</Empty>
+        <Empty><EmptyDescription>No files{!canDesign ? ' you can view' : ''} yet.</EmptyDescription></Empty>
       ) : (
-        <ul className="divide-y divide-black/5 text-sm">
+        <ul className="divide-y divide-foreground/5 text-sm">
           {o.files.map((f) => (
             <li key={f.id} className="flex items-center justify-between gap-2 py-2">
               <div className="min-w-0">
                 {urls[f.storage_path] ? (
                   <a className="truncate font-medium text-blue-700 underline" href={urls[f.storage_path]} target="_blank" rel="noreferrer">Open {f.name} ↗</a>
                 ) : (
-                  <button className="truncate font-medium underline" onClick={() => open(f.storage_path)}>{f.name}</button>
+                  <Button variant="link" size="inline" className="truncate" onClick={() => open(f.storage_path)}>{f.name}</Button>
                 )}
                 {urls[f.storage_path]?.startsWith('data:image') && <img src={urls[f.storage_path]} alt={f.name} className="mt-2 max-h-48 rounded-lg" />}
-                <div className="text-xs text-black/50">{labels[f.kind]} · {formatDateTime(f.created_at)}</div>
+                <div className="text-xs text-foreground/50">{labels[f.kind]} · {formatDateTime(f.created_at)}</div>
               </div>
-              {f.kind === 'artwork' && (f.approved_at ? <Pill tone="green">Approved</Pill> : <Pill>Draft</Pill>)}
+              {f.kind === 'artwork' && (f.approved_at ? <Badge variant="green">Approved</Badge> : <Badge variant="zinc">Draft</Badge>)}
             </li>
           ))}
         </ul>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3">
-        <Select className="w-auto" value={kind} onChange={(e) => setKind(e.target.value as FileKind)}>
+        <NativeSelect className="w-auto" value={kind} onChange={(e) => setKind(e.target.value as FileKind)}>
           {kinds.map((k) => <option key={k} value={k}>{labels[k]}</option>)}
-        </Select>
-        <label className={`inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-black/15 bg-white px-4 text-sm font-semibold hover:bg-black/5 ${busy ? 'opacity-50' : ''}`}>
+        </NativeSelect>
+        <label className={`inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-foreground/15 bg-card px-4 text-sm font-semibold hover:bg-foreground/5 ${busy ? 'opacity-50' : ''}`}>
           {busy ? 'Uploading…' : 'Upload file'}
           <input
             type="file"
@@ -507,9 +514,9 @@ function FilesCard({ o, perms, onDone }: { o: Detail; perms: PermissionMap; onDo
           />
         </label>
       </div>
-      {!canDesign && <p className="mt-2 text-xs text-black/50">You see approved artwork and job photos only.</p>}
+      {!canDesign && <p className="mt-2 text-xs text-foreground/50">You see approved artwork and job photos only.</p>}
       <div className="mt-2"><ErrorBox error={error} /></div>
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -524,22 +531,22 @@ function AssigneesCard({ o, perms, staff, onDone }: { o: Detail; perms: Permissi
   const label: Record<JobType, string> = { design: 'Design', production: 'Production', installation: 'Installation' }
 
   return (
-    <Card title="Assigned staff">
+    <Card><CardHeader><CardTitle>Assigned staff</CardTitle></CardHeader><CardContent>
       <div className="space-y-3">
         {shown.map((j) => {
           const ids = o.assignees.filter((a) => a.job_type === j).map((a) => a.user_id)
           return (
             <div key={j}>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase text-black/50">{label[j]}</span>
+                <span className="text-xs font-semibold uppercase text-foreground/50">{label[j]}</span>
                 {canAssign(j) && isOpen(o.status) && editing !== j && (
-                  <button className="text-xs font-semibold underline" onClick={() => { setSel(ids); setEditing(j) }}>Change</button>
+                  <Button variant="link" size="inline" className="text-xs" onClick={() => { setSel(ids); setEditing(j) }}>Change</Button>
                 )}
               </div>
               {editing === j ? (
                 <div className="mt-1 space-y-1">
                   {staff.filter((s) => s.active).map((s) => (
-                    <Toggle key={s.id} label={s.full_name} checked={sel.includes(s.id)} onChange={(v) => setSel(v ? [...sel, s.id] : sel.filter((x) => x !== s.id))} />
+                    <Label key={s.id} className="min-h-11 gap-3 font-normal"><Switch checked={sel.includes(s.id)} onCheckedChange={(v) => setSel(v ? [...sel, s.id] : sel.filter((x) => x !== s.id))} />{s.full_name}</Label>
                   ))}
                   <ErrorBox error={error} />
                   <div className="flex gap-2">
@@ -549,14 +556,14 @@ function AssigneesCard({ o, perms, staff, onDone }: { o: Detail; perms: Permissi
                 </div>
               ) : (
                 <div className="mt-1 flex flex-wrap gap-1">
-                  {ids.length === 0 ? <span className="text-sm text-black/40">Not assigned</span> : ids.map((id) => <Pill key={id}>{name(id)}</Pill>)}
+                  {ids.length === 0 ? <span className="text-sm text-foreground/40">Not assigned</span> : ids.map((id) => <Badge key={id} variant="zinc">{name(id)}</Badge>)}
                 </div>
               )}
             </div>
           )
         })}
       </div>
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -564,22 +571,22 @@ function TimelineCard({ o, lookups, onDone }: { o: Detail; lookups: LookupOption
   const [note, setNote] = useState('')
   const { busy, error, run } = useAction()
   return (
-    <Card title="Activity timeline">
-      <ol className="relative space-y-3 border-l-2 border-black/10 pl-4">
+    <Card><CardHeader><CardTitle>Activity timeline</CardTitle></CardHeader><CardContent>
+      <ol className="relative space-y-3 border-l-2 border-foreground/10 pl-4">
         {[...o.events].reverse().map((e) => (
           <li key={e.id} className="relative">
-            <span className={`absolute -left-[23px] top-1 h-3 w-3 rounded-full ${e.kind === 'delay' || e.kind === 'issue' ? 'bg-red-500' : e.kind === 'status' || e.kind === 'created' ? 'bg-brand' : 'bg-black/30'}`} />
+            <span className={`absolute -left-[23px] top-1 h-3 w-3 rounded-full ${e.kind === 'delay' || e.kind === 'issue' ? 'bg-red-500' : e.kind === 'status' || e.kind === 'created' ? 'bg-brand' : 'bg-foreground/30'}`} />
             <div className="text-sm">
               {e.kind === 'status' && e.from_status && e.to_status ? (
-                <span><b>{STATUS_LABELS[e.from_status]}</b> → <b>{STATUS_LABELS[e.to_status]}</b>{e.reason_code && e.reason_list ? <span className="text-black/60"> · {labelOf(lookups, e.reason_list as LookupList, e.reason_code)}</span> : null}</span>
+                <span><b>{STATUS_LABELS[e.from_status]}</b> → <b>{STATUS_LABELS[e.to_status]}</b>{e.reason_code && e.reason_list ? <span className="text-foreground/60"> · {labelOf(lookups, e.reason_list as LookupList, e.reason_code)}</span> : null}</span>
               ) : e.kind === 'delay' ? (
                 <span className="font-semibold text-red-700">Delay: {e.delay_reason ? labelOf(lookups, 'delay_cause', e.delay_reason) : ''}</span>
               ) : e.kind === 'created' ? (
                 <b>Order created</b>
               ) : null}
-              {e.note && !(e.kind === 'created' && e.note === 'Order created') && <div className="whitespace-pre-wrap text-black/80">{e.note}</div>}
+              {e.note && !(e.kind === 'created' && e.note === 'Order created') && <div className="whitespace-pre-wrap text-foreground/80">{e.note}</div>}
             </div>
-            <div className="text-xs text-black/50">{e.actor_name} · {formatDateTime(e.created_at)}</div>
+            <div className="text-xs text-foreground/50">{e.actor_name} · {formatDateTime(e.created_at)}</div>
           </li>
         ))}
       </ol>
@@ -590,7 +597,7 @@ function TimelineCard({ o, lookups, onDone }: { o: Detail; lookups: LookupOption
           Add note
         </Button>
       </div>
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -606,15 +613,12 @@ function ProductionStepsCard({ o, perms, userId, onDone }: { o: Detail; perms: P
   const done = o.steps.filter((s) => s.done_at).length
 
   return (
-    <Card
-      title={<>Production steps {o.steps.length > 0 && <span className="text-sm font-normal text-black/50">· {done} of {o.steps.length} done</span>}</>}
-      action={canChoose && !editing && <Button variant="ghost" onClick={() => { setSel(o.steps.map((s) => s.step)); setEditing(true) }}>{o.steps.length ? 'Change' : 'Choose steps'}</Button>}
-    >
+    <Card><CardHeader><CardTitle>{<>Production steps {o.steps.length > 0 && <span className="text-sm font-normal text-foreground/50">· {done} of {o.steps.length} done</span>}</>}</CardTitle><CardAction>{canChoose && !editing && <Button variant="ghost" onClick={() => { setSel(o.steps.map((s) => s.step)); setEditing(true) }}>{o.steps.length ? 'Change' : 'Choose steps'}</Button>}</CardAction></CardHeader><CardContent>
       {editing ? (
         <div className="space-y-1">
-          <p className="text-xs text-black/50">Tick only the steps this job needs. They show on the Workshop TV.</p>
+          <p className="text-xs text-foreground/50">Tick only the steps this job needs. They show on the Workshop TV.</p>
           {(all ?? []).filter((p) => p.active || sel.includes(p.key)).map((p) => (
-            <Toggle key={p.key} label={p.label} checked={sel.includes(p.key)} onChange={(v) => setSel(v ? [...sel, p.key] : sel.filter((x) => x !== p.key))} />
+            <Label key={p.key} className="min-h-11 gap-3 font-normal"><Switch checked={sel.includes(p.key)} onCheckedChange={(v) => setSel(v ? [...sel, p.key] : sel.filter((x) => x !== p.key))} />{p.label}</Label>
           ))}
           <ErrorBox error={error} />
           <div className="flex gap-2 pt-1">
@@ -623,17 +627,17 @@ function ProductionStepsCard({ o, perms, userId, onDone }: { o: Detail; perms: P
           </div>
         </div>
       ) : o.steps.length === 0 ? (
-        <Empty>No production steps chosen yet.</Empty>
+        <Empty><EmptyDescription>No production steps chosen yet.</EmptyDescription></Empty>
       ) : (
         <>
           <ol className="space-y-2">
             {o.steps.map((s) => (
               <li key={s.step} className="flex items-center justify-between gap-2">
                 <span className={`flex items-center gap-2 ${s.done_at ? 'text-green-800' : ''}`}>
-                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${s.done_at ? 'bg-green-600 text-white' : 'bg-black/10'}`}>{s.done_at ? '✓' : ''}</span>
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${s.done_at ? 'bg-green-600 text-white' : 'bg-foreground/10'}`}>{s.done_at ? '✓' : ''}</span>
                   <span className="font-medium">{s.label}</span>
-                  {s.started_at && <span className="text-xs text-black/50">started {formatDateTime(s.started_at)}</span>}
-                  {s.done_at && <span className="text-xs text-black/50">done {formatDateTime(s.done_at)}</span>}
+                  {s.started_at && <span className="text-xs text-foreground/50">started {formatDateTime(s.started_at)}</span>}
+                  {s.done_at && <span className="text-xs text-foreground/50">done {formatDateTime(s.done_at)}</span>}
                 </span>
                 {canTick && !s.started_at && !s.done_at && (
                   <Button variant="outline" className="min-h-9 px-3 text-xs" busy={busy} onClick={() => void run(async () => { await api.startStep(o.id, s.step); onDone() })}>Start</Button>
@@ -646,11 +650,11 @@ function ProductionStepsCard({ o, perms, userId, onDone }: { o: Detail; perms: P
               </li>
             ))}
           </ol>
-          {o.status !== 'production' && <p className="mt-2 text-xs text-black/50">Steps can be ticked once production has started.</p>}
+          {o.status !== 'production' && <p className="mt-2 text-xs text-foreground/50">Steps can be ticked once production has started.</p>}
           <div className="mt-2"><ErrorBox error={error} /></div>
         </>
       )}
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -662,9 +666,9 @@ function MaterialsUsedCard({ o, perms }: { o: Detail; perms: PermissionMap }) {
   const [adding, setAdding] = useState(false)
   if (!canUse && !moves?.length) return null
   return (
-    <Card title="Materials used" action={canUse && <Button variant="ghost" onClick={() => setAdding(true)}>+ Record usage</Button>}>
+    <Card><CardHeader><CardTitle>Materials used</CardTitle><CardAction>{canUse && <Button variant="ghost" onClick={() => setAdding(true)}>+ Record usage</Button>}</CardAction></CardHeader><CardContent>
       <MovementList moves={moves ?? []} />
       {adding && <MovementModal kind="used" orderId={o.id} materials={materials ?? []} onClose={() => setAdding(false)} onDone={() => void reload()} />}
-    </Card>
+    </CardContent></Card>
   )
 }

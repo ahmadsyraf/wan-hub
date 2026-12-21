@@ -139,7 +139,7 @@ export function ScheduleDateTime({
 
   return (
     <div className="block" ref={box}>
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-black/60">{label}</span>
+      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-foreground/60">{label}</span>
       <div className="relative flex gap-2">
         <button
           type="button"
@@ -149,20 +149,20 @@ export function ScheduleDateTime({
             if (!open) setMonth((day || today).slice(0, 7))
             setOpen(!open)
           }}
-          className="flex min-h-11 flex-1 items-center justify-between gap-2 rounded-xl border border-black/15 bg-white px-3 py-2 text-left outline-none focus:border-ink focus:ring-2 focus:ring-brand"
+          className="flex min-h-11 flex-1 items-center justify-between gap-2 rounded-xl border border-foreground/15 bg-card px-3 py-2 text-left outline-none focus:border-ink focus:ring-2 focus:ring-brand"
         >
           <span className="flex items-center gap-2 whitespace-nowrap">
             {selLevel && <span className={`inline-block h-2.5 w-2.5 rounded-full ${DOT[selLevel]}`} />}
-            {day ? fmtDay(day) : <span className="text-black/40">Pick a date</span>}
+            {day ? fmtDay(day) : <span className="text-foreground/40">Pick a date</span>}
           </span>
-          <span aria-hidden className="text-black/50">▾</span>
+          <span aria-hidden className="text-foreground/50">▾</span>
         </button>
         <select
           aria-label={`${label}: time`}
           disabled={!day || timeOptions.length === 0}
           value={time}
           onChange={(e) => onChange(`${day}T${e.target.value}`)}
-          className="w-32 rounded-xl border border-black/15 bg-white px-3 py-2 outline-none focus:border-ink focus:ring-2 focus:ring-brand disabled:bg-black/5"
+          className="w-32 rounded-xl border border-foreground/15 bg-card px-3 py-2 outline-none focus:border-ink focus:ring-2 focus:ring-brand disabled:bg-foreground/5"
         >
           {!day && <option value="">Time</option>}
           {timeOptions.map((t) => (
@@ -172,19 +172,19 @@ export function ScheduleDateTime({
           ))}
         </select>
         {value && (
-          <button type="button" onClick={() => onChange('')} className="px-1 text-sm font-semibold text-black/50 hover:text-ink" aria-label={`Clear ${label}`}>
+          <button type="button" onClick={() => onChange('')} className="px-1 text-sm font-semibold text-foreground/50 hover:text-foreground" aria-label={`Clear ${label}`}>
             ✕
           </button>
         )}
 
         {open && (
-          <div role="dialog" aria-label={`${label} calendar`} className="absolute left-0 top-full z-30 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-black/10 bg-white p-3 shadow-xl">
+          <div role="dialog" aria-label={`${label} calendar`} className="absolute left-0 top-full z-30 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-foreground/10 bg-card p-3 shadow-xl">
             <div className="mb-2 flex items-center justify-between">
-              <button type="button" onClick={() => shiftMonth(-1)} className="rounded-lg px-3 py-1 text-lg hover:bg-black/5" aria-label="Previous month">‹</button>
+              <button type="button" onClick={() => shiftMonth(-1)} className="rounded-lg px-3 py-1 text-lg hover:bg-foreground/5" aria-label="Previous month">‹</button>
               <div className="font-semibold">{new Date(`${first}T00:00:00Z`).toLocaleDateString('en-MY', { timeZone: 'UTC', month: 'long', year: 'numeric' })}</div>
-              <button type="button" onClick={() => shiftMonth(1)} className="rounded-lg px-3 py-1 text-lg hover:bg-black/5" aria-label="Next month">›</button>
+              <button type="button" onClick={() => shiftMonth(1)} className="rounded-lg px-3 py-1 text-lg hover:bg-foreground/5" aria-label="Next month">›</button>
             </div>
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase text-black/50">
+            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase text-foreground/50">
               {WEEKDAYS.map((w) => (
                 <div key={w}>{w}</div>
               ))}
@@ -207,7 +207,7 @@ export function ScheduleDateTime({
                     title={closed ?? (l ? kinds.map((k) => `${LOAD_LABELS[k]}: ${l[k]}`).join(', ') : undefined)}
                     className={[
                       'flex h-12 flex-col items-center justify-center rounded-lg border text-sm leading-tight',
-                      disabled ? 'cursor-not-allowed border-transparent bg-black/[0.04] text-black/30' : lv ? CELL[lv] : 'border-black/10 hover:bg-black/5',
+                      disabled ? 'cursor-not-allowed border-transparent bg-foreground/[0.04] text-foreground/30' : lv ? CELL[lv] : 'border-foreground/10 hover:bg-foreground/5',
                       !inMonth && 'opacity-40',
                       d === today && 'outline outline-[3px] -outline-offset-1 outline-blue-600',
                       d === day && 'ring-2 ring-ink ring-offset-2',
@@ -221,15 +221,15 @@ export function ScheduleDateTime({
                 )
               })}
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-black/70">
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground/70">
               <span className="flex items-center gap-1"><span className={`h-2.5 w-2.5 rounded-full ${DOT.green}`} />Free</span>
               <span className="flex items-center gap-1"><span className={`h-2.5 w-2.5 rounded-full ${DOT.yellow}`} />Busy</span>
               <span className="flex items-center gap-1"><span className={`h-2.5 w-2.5 rounded-full ${DOT.red}`} />Full</span>
               <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm outline outline-2 outline-blue-600" />Today</span>
-              <span className="text-black/50">{kinds.map((k) => `${SHORT[k]} = ${LOAD_LABELS[k]}`).join(' · ')}</span>
+              <span className="text-foreground/50">{kinds.map((k) => `${SHORT[k]} = ${LOAD_LABELS[k]}`).join(' · ')}</span>
             </div>
             {settings && (
-              <div className="mt-1 text-[11px] text-black/50">
+              <div className="mt-1 text-[11px] text-foreground/50">
                 {kinds.map((k) => `${LOAD_LABELS[k]}: busy from ${settings[`${k}_yellow`]}, full from ${settings[`${k}_red`]} jobs`).join(' · ')}. Friday closed, Saturday half day.
               </div>
             )}

@@ -1,6 +1,12 @@
 // Staff Management Stage C2: configurable KPIs. The Owner sets names, weights and targets and scores manual KPIs.
 import { useState } from 'react'
-import { Button, Card, Empty, ErrorBox, Field, Input, Pill, Select } from '../../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardAction, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Badge } from '@/components/ui/badge'
+import { Empty, EmptyDescription } from '@/components/ui/empty'
+import { Field, ErrorBox } from '@/components/app'
 import { api } from '../../data/api'
 import { klDay } from '../../lib/attendance'
 import { departmentOf, SKILL_DEPARTMENTS, type SkillDepartment } from '../../lib/competency'
@@ -27,34 +33,31 @@ export function KpiCard({ userId, isOwner, role }: { userId: string; isOwner: bo
   )
   const anyWeight = (defs.data ?? []).some((d) => d.active && d.weight > 0)
   return (
-    <Card
-      title="KPI"
-      action={
+    <Card><CardHeader><CardTitle>KPI</CardTitle><CardAction>{
         <div className="flex items-center gap-3">
-          <input type="month" value={period} max={periodOf(klDay())} onChange={(e) => e.target.value && setPeriod(e.target.value)} className="min-h-11 rounded-xl border border-black/15 bg-white px-3 text-sm" aria-label="Month" />
-          {isOwner && <button type="button" className="text-sm underline" onClick={() => setManage(!manage)}>{manage ? 'Close KPI list' : 'Edit KPIs'}</button>}
+          <Input type="month" value={period} max={periodOf(klDay())} onChange={(e) => e.target.value && setPeriod(e.target.value)} className="w-auto" aria-label="Month" />
+          {isOwner && <Button variant="link" size="inline" type="button" className="text-sm" onClick={() => setManage(!manage)}>{manage ? 'Close KPI list' : 'Edit KPIs'}</Button>}
         </div>
-      }
-    >
+      }</CardAction></CardHeader><CardContent>
       <ErrorBox error={defs.error ?? sum.error ?? perf.error ?? scores.error} />
       {manage && isOwner && <KpiList onChange={() => void defs.reload()} />}
-      {!result.results.length ? <Empty>No KPIs apply to this person.</Empty> : (
-        <div className="divide-y divide-black/5 text-sm">
+      {!result.results.length ? <Empty><EmptyDescription>No KPIs apply to this person.</EmptyDescription></Empty> : (
+        <div className="divide-y divide-foreground/5 text-sm">
           {result.results.map((r) => <KpiRow key={r.kpi.id} r={r} userId={userId} period={period} isOwner={isOwner} onSaved={() => void scores.reload()} />)}
         </div>
       )}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/[0.03] p-3 text-sm">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-foreground/[0.03] p-3 text-sm">
         <div>
           <span className="font-semibold">Weighted result</span>
-          {result.total != null && result.coverage < 1 && <span className="ml-2 text-xs text-black/60">based on {Math.round(result.coverage * 100)}% of the KPI weight; the rest has no data this month</span>}
+          {result.total != null && result.coverage < 1 && <span className="ml-2 text-xs text-foreground/60">based on {Math.round(result.coverage * 100)}% of the KPI weight; the rest has no data this month</span>}
         </div>
-        {result.total != null ? <Pill tone={tone(result.total)}>{result.total} / 100</Pill> : <span className="text-xs text-black/50">{anyWeight ? 'No scores yet this month' : 'No weights set yet'}</span>}
+        {result.total != null ? <Badge variant={tone(result.total)}>{result.total} / 100</Badge> : <span className="text-xs text-foreground/50">{anyWeight ? 'No scores yet this month' : 'No weights set yet'}</span>}
       </div>
-      <p className="mt-2 text-xs text-black/50">
+      <p className="mt-2 text-xs text-foreground/50">
         KPIs are a guide for the Owner, not an automatic decision. Weights and targets are set by the Owner. A KPI with no data is left out, never counted as zero.
         Delays caused by the customer or an outside cause do not count against the person. Salary, bonus and promotion are always decided by the Owner.
       </p>
-    </Card>
+    </CardContent></Card>
   )
 }
 
@@ -68,12 +71,12 @@ function KpiRow({ r, userId, period, isOwner, onSaved }: { r: KpiResult; userId:
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span className="font-medium">{k.name}</span>
-          <span className="ml-2 text-xs text-black/50">{k.kind === 'auto' ? `auto · ${AUTO_METRICS[k.metric as AutoMetric].label.toLowerCase()}` : 'scored by the Owner'} · weight {k.weight}{k.kind === 'auto' && k.target < 100 ? ` · full score at ${k.target}%` : ''}</span>
+          <span className="ml-2 text-xs text-foreground/50">{k.kind === 'auto' ? `auto · ${AUTO_METRICS[k.metric as AutoMetric].label.toLowerCase()}` : 'scored by the Owner'} · weight {k.weight}{k.kind === 'auto' && k.target < 100 ? ` · full score at ${k.target}%` : ''}</span>
         </div>
         <div className="flex items-center gap-2">
-          {r.measure != null && k.kind === 'auto' && <span className="text-xs text-black/60">{r.measure}%</span>}
-          {r.score != null ? <Pill tone={tone(r.score)}>{r.score}</Pill> : <span className="text-xs text-black/50">No data</span>}
-          {k.weight === 0 && <span className="text-xs text-black/40">(not counted)</span>}
+          {r.measure != null && k.kind === 'auto' && <span className="text-xs text-foreground/60">{r.measure}%</span>}
+          {r.score != null ? <Badge variant={tone(r.score)}>{r.score}</Badge> : <span className="text-xs text-foreground/50">No data</span>}
+          {k.weight === 0 && <span className="text-xs text-foreground/40">(not counted)</span>}
         </div>
       </div>
       {isOwner && k.kind === 'manual' && (
@@ -100,20 +103,20 @@ function KpiList({ onChange }: { onChange: () => void }) {
     act.run(() => api.saveKpiDef({ id: d.id, name: d.name, department: d.department, kind: d.kind, metric: d.metric, weight: d.weight, target: d.target, sort: d.sort, active: d.active, ...patch })).then((ok) => { if (ok) { setEdit((e) => { const c = { ...e }; delete c[d.id]; return c }); done() } })
   const problem = kpiProblem({ name: n.name, kind: n.kind, metric: n.metric, weight: Number(n.weight), target: Number(n.target) })
   return (
-    <div className="mb-4 space-y-3 rounded-xl border border-black/10 p-3">
+    <div className="mb-4 space-y-3 rounded-xl border border-foreground/10 p-3">
       <div className="text-sm font-semibold">KPI list</div>
-      <p className="text-xs text-black/50">Weights are shared out between the KPIs that apply to a person, so they do not need to add up to 100. A weight of 0 means the KPI is shown but not counted. Target is the percentage of the measure that earns a full score.</p>
-      <div className="divide-y divide-black/5 text-sm">
+      <p className="text-xs text-foreground/50">Weights are shared out between the KPIs that apply to a person, so they do not need to add up to 100. A weight of 0 means the KPI is shown but not counted. Target is the percentage of the measure that earns a full score.</p>
+      <div className="divide-y divide-foreground/5 text-sm">
         {(data ?? []).map((d) => {
           const e = edit[d.id]
           return (
             <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
-              <span className={d.active ? '' : 'text-black/40 line-through'}>{d.name} <span className="text-xs text-black/50">{SKILL_DEPARTMENTS[d.department]} · {d.kind === 'auto' ? AUTO_METRICS[d.metric as AutoMetric].label : 'manual'}</span></span>
+              <span className={d.active ? '' : 'text-foreground/40 line-through'}>{d.name} <span className="text-xs text-foreground/50">{SKILL_DEPARTMENTS[d.department]} · {d.kind === 'auto' ? AUTO_METRICS[d.metric as AutoMetric].label : 'manual'}</span></span>
               <span className="flex items-center gap-2 text-xs">
                 weight <Input className="!min-h-9 w-20" type="number" min={0} value={e?.weight ?? String(d.weight)} onChange={(ev) => setEdit({ ...edit, [d.id]: { weight: ev.target.value, target: e?.target ?? String(d.target) } })} />
                 {d.kind === 'auto' && <>target % <Input className="!min-h-9 w-20" type="number" min={1} max={100} value={e?.target ?? String(d.target)} onChange={(ev) => setEdit({ ...edit, [d.id]: { weight: e?.weight ?? String(d.weight), target: ev.target.value } })} /></>}
-                {e && <button type="button" className="underline" onClick={() => void save(d, { weight: Number(e.weight), target: Number(e.target) })}>save</button>}
-                <button type="button" className="underline" onClick={() => void save(d, { active: !d.active })}>{d.active ? 'retire' : 'bring back'}</button>
+                {e && <Button variant="link" size="inline" type="button" onClick={() => void save(d, { weight: Number(e.weight), target: Number(e.target) })}>Save</Button>}
+                <Button variant="link" size="inline" type="button" onClick={() => void save(d, { active: !d.active })}>{d.active ? 'Retire' : 'Bring back'}</Button>
               </span>
             </div>
           )
@@ -121,16 +124,16 @@ function KpiList({ onChange }: { onChange: () => void }) {
       </div>
       <div className="grid gap-2 sm:grid-cols-4">
         <Field label="New KPI"><Input value={n.name} placeholder="Name" onChange={(e) => setN({ ...n, name: e.target.value })} /></Field>
-        <Field label="Applies to"><Select value={n.department} onChange={(e) => setN({ ...n, department: e.target.value as SkillDepartment })}>{Object.entries(SKILL_DEPARTMENTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select></Field>
+        <Field label="Applies to"><NativeSelect value={n.department} onChange={(e) => setN({ ...n, department: e.target.value as SkillDepartment })}>{Object.entries(SKILL_DEPARTMENTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</NativeSelect></Field>
         <Field label="Measured by">
-          <Select value={n.metric ?? ''} onChange={(e) => setN({ ...n, metric: (e.target.value || null) as AutoMetric | null, kind: e.target.value ? 'auto' : 'manual' })}>
+          <NativeSelect value={n.metric ?? ''} onChange={(e) => setN({ ...n, metric: (e.target.value || null) as AutoMetric | null, kind: e.target.value ? 'auto' : 'manual' })}>
             <option value="">Owner scores it</option>
             {Object.entries(AUTO_METRICS).map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}
-          </Select>
+          </NativeSelect>
         </Field>
         <Field label="Weight"><Input type="number" min={0} value={n.weight} onChange={(e) => setN({ ...n, weight: e.target.value })} /></Field>
       </div>
-      {n.metric && <p className="text-xs text-black/50">{AUTO_METRICS[n.metric].help}.</p>}
+      {n.metric && <p className="text-xs text-foreground/50">{AUTO_METRICS[n.metric].help}.</p>}
       <div className="flex items-center gap-3">
         <Button variant="dark" disabled={!!problem} busy={act.busy} onClick={() => void act.run(() => api.saveKpiDef({ name: n.name, department: n.department, kind: n.kind, metric: n.metric, weight: Number(n.weight), target: Number(n.target) })).then((ok) => { if (ok) { setN(blank); done() } })}>Add KPI</Button>
         <ErrorBox error={act.error} />

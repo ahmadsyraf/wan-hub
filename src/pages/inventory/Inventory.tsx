@@ -1,7 +1,17 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMe } from '../../auth/AuthContext'
-import { Button, Card, Empty, ErrorBox, Field, Input, Modal, PageHeader, Pill, Select, Spinner, Textarea } from '../../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
+import { Badge } from '@/components/ui/badge'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Empty, EmptyDescription } from '@/components/ui/empty'
+import { Field, ErrorBox, Loading, PageHeader } from '@/components/app'
 import { api } from '../../data/api'
 import { formatDateTime } from '../../lib/format'
 import { categoryLabel, isLowStock, MATERIAL_CATEGORIES, MOVEMENT_LABELS, type Material, type MaterialInput, type MovementKind, type StockMovement } from '../../lib/inventory'
@@ -54,19 +64,19 @@ export default function InventoryPage() {
       <ErrorBox error={error} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <button onClick={() => setLowOnly(!lowOnly)} className={`rounded-2xl p-4 text-left ${lowCount ? 'bg-red-600 text-white' : 'bg-white'} ${lowOnly ? 'ring-4 ring-brand' : ''}`}>
+        <button onClick={() => setLowOnly(!lowOnly)} className={`rounded-2xl p-4 text-left ${lowCount ? 'bg-red-600 text-white' : 'bg-card'} ${lowOnly ? 'ring-4 ring-brand' : ''}`}>
           <div className="text-3xl font-bold">{lowCount}</div>
           <div className="text-sm">Low stock {lowOnly ? '(showing)' : ''}</div>
         </button>
-        <div className="rounded-2xl bg-white p-4">
+        <div className="rounded-2xl bg-card p-4">
           <div className="text-3xl font-bold">{(materials ?? []).filter((m) => m.active).length}</div>
-          <div className="text-sm text-black/60">Active materials</div>
+          <div className="text-sm text-foreground/60">Active materials</div>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-2">
         {[{ key: 'all', label: 'All' }, ...MATERIAL_CATEGORIES].map((c) => (
-          <button key={c.key} onClick={() => setCat(c.key)} className={`whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium ${cat === c.key ? 'bg-ink text-white' : 'bg-white text-black/70'}`}>
+          <button key={c.key} onClick={() => setCat(c.key)} className={`whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium ${cat === c.key ? 'bg-ink text-white dark:bg-foreground dark:text-background' : 'bg-card text-foreground/70'}`}>
             {c.label}
           </button>
         ))}
@@ -74,41 +84,39 @@ export default function InventoryPage() {
       <div className="flex flex-wrap items-center gap-3">
         <Input className="max-w-xs" placeholder="Search name or code" value={q} onChange={(e) => setQ(e.target.value)} />
         {canManage && (
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="h-5 w-5 accent-ink" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> Show inactive
-          </label>
+          <Label className="min-h-11 gap-3 font-normal"><Switch checked={showInactive} onCheckedChange={setShowInactive} />Show inactive</Label>
         )}
       </div>
 
-      <Card>
-        {loading && !materials ? <Spinner /> : list.length === 0 ? <Empty>No materials found.</Empty> : (
-          <div className="divide-y divide-black/5">
+      <Card><CardContent>
+        {loading && !materials ? <Loading /> : list.length === 0 ? <Empty><EmptyDescription>No materials found.</EmptyDescription></Empty> : (
+          <div className="divide-y divide-foreground/5">
             {list.map((m) => (
-              <button key={m.id} onClick={() => setOpen(m)} className="flex w-full flex-wrap items-center justify-between gap-2 py-3 text-left hover:bg-black/[0.02]">
+              <button key={m.id} onClick={() => setOpen(m)} className="flex w-full flex-wrap items-center justify-between gap-2 py-3 text-left hover:bg-foreground/[0.02]">
                 <div className="min-w-0">
                   <div className="font-semibold">
-                    {m.name} {!m.active && <Pill>Inactive</Pill>}
+                    {m.name} {!m.active && <Badge variant="zinc">Inactive</Badge>}
                   </div>
-                  <div className="text-xs text-black/50">
+                  <div className="text-xs text-foreground/50">
                     {m.code && <span className="font-mono">{m.code} · </span>}
                     {categoryLabel(m.category)}
                     {m.low_stock_level > 0 && ` · alert at ${qtyText(m.low_stock_level)} ${m.unit}`}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  {isLowStock(m) && <Pill tone="red">Low stock</Pill>}
+                  {isLowStock(m) && <Badge variant="red">Low stock</Badge>}
                   <span className="text-lg font-bold">{qtyText(m.on_hand)}</span>
-                  <span className="text-sm text-black/60">{m.unit}</span>
+                  <span className="text-sm text-foreground/60">{m.unit}</span>
                 </div>
               </button>
             ))}
           </div>
         )}
-      </Card>
+      </CardContent></Card>
 
-      <Card title="Recent stock movements">
+      <Card><CardHeader><CardTitle>Recent stock movements</CardTitle></CardHeader><CardContent>
         <MovementList moves={moves ?? []} />
-      </Card>
+      </CardContent></Card>
 
       {move && <MovementModal kind={move.kind} material={move.material} materials={(materials ?? []).filter((m) => m.active || move.kind === 'adjusted')} onClose={() => setMove(null)} onDone={done} />}
       {edit && <MaterialModal value={edit} onClose={() => setEdit(null)} onDone={done} />}
@@ -127,9 +135,9 @@ export default function InventoryPage() {
 }
 
 export function MovementList({ moves, showMaterial = true }: { moves: StockMovement[]; showMaterial?: boolean }) {
-  if (!moves.length) return <Empty>No stock movements yet.</Empty>
+  if (!moves.length) return <Empty><EmptyDescription>No stock movements yet.</EmptyDescription></Empty>
   return (
-    <div className="divide-y divide-black/5 text-sm">
+    <div className="divide-y divide-foreground/5 text-sm">
       {moves.map((x) => (
         <div key={x.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
           <div className="min-w-0">
@@ -138,14 +146,14 @@ export function MovementList({ moves, showMaterial = true }: { moves: StockMovem
               {showMaterial && <> · {x.material_name}</>}
               {x.order_id && (x.order_no ? <> · <Link className="font-mono underline" to={`/orders/${x.order_id}`}>{x.order_no}</Link></> : ' · order')}
             </div>
-            <div className="text-xs text-black/50">
+            <div className="text-xs text-foreground/50">
               {x.created_by_name} · {formatDateTime(x.created_at)}
               {x.note && ` · ${x.note}`}
             </div>
           </div>
           <div className="text-right">
             <div className={`font-bold ${x.qty < 0 ? 'text-red-700' : 'text-green-700'}`}>{x.qty > 0 ? '+' : ''}{qtyText(x.qty)} {x.unit}</div>
-            <div className="text-xs text-black/50">balance {qtyText(x.balance_after)}</div>
+            <div className="text-xs text-foreground/50">balance {qtyText(x.balance_after)}</div>
           </div>
         </div>
       ))}
@@ -156,25 +164,25 @@ export function MovementList({ moves, showMaterial = true }: { moves: StockMovem
 function MaterialDetail({ m, canManage, canUse, onClose, onMove, onEdit }: { m: Material; canManage: boolean; canUse: boolean; onClose: () => void; onMove: (k: MovementKind) => void; onEdit: () => void }) {
   const { data, loading } = useAsync(() => api.listStockMovements({ materialId: m.id, limit: 50 }), [m.id])
   return (
-    <Modal open onClose={onClose} title={m.name}>
+    <Dialog open onOpenChange={(o) => { if (!o) onClose() }}><DialogContent><DialogHeader><DialogTitle>{m.name}</DialogTitle></DialogHeader>
       <div className="space-y-4">
         <div className="flex items-end justify-between">
           <div>
-            <div className="text-xs font-semibold uppercase text-black/50">On hand</div>
-            <div className="text-3xl font-bold">{qtyText(m.on_hand)} <span className="text-base font-medium text-black/60">{m.unit}</span></div>
+            <div className="text-xs font-semibold uppercase text-foreground/50">On hand</div>
+            <div className="text-3xl font-bold">{qtyText(m.on_hand)} <span className="text-base font-medium text-foreground/60">{m.unit}</span></div>
           </div>
-          {isLowStock(m) && <Pill tone="red">Low stock</Pill>}
+          {isLowStock(m) && <Badge variant="red">Low stock</Badge>}
         </div>
-        {m.notes && <p className="text-sm text-black/60">{m.notes}</p>}
+        {m.notes && <p className="text-sm text-foreground/60">{m.notes}</p>}
         <div className="flex flex-wrap gap-2">
           {canUse && m.active && <Button onClick={() => onMove('used')}>− Use</Button>}
           {canManage && m.active && <Button variant="dark" onClick={() => onMove('received')}>+ Received</Button>}
           {canManage && <Button variant="outline" onClick={() => onMove('adjusted')}>Adjust</Button>}
           {canManage && <Button variant="ghost" onClick={onEdit}>Edit</Button>}
         </div>
-        {loading ? <Spinner /> : <MovementList moves={data ?? []} showMaterial={false} />}
+        {loading ? <Loading /> : <MovementList moves={data ?? []} showMaterial={false} />}
       </div>
-    </Modal>
+    </DialogContent></Dialog>
   )
 }
 
@@ -188,7 +196,7 @@ export function MovementModal({ kind, material, materials, orderId, onClose, onD
   const m = materials.find((x) => x.id === materialId)
   const title = kind === 'used' ? 'Record stock used' : kind === 'received' ? 'Record stock received' : 'Stock adjustment'
   return (
-    <Modal open onClose={onClose} title={title}>
+    <Dialog open onOpenChange={(o) => { if (!o) onClose() }}><DialogContent><DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -202,7 +210,7 @@ export function MovementModal({ kind, material, materials, orderId, onClose, onD
         }}
       >
         <Field label="Material">
-          <Select value={materialId} onChange={(e) => setMaterialId(e.target.value)} required>
+          <NativeSelect value={materialId} onChange={(e) => setMaterialId(e.target.value)} required>
             <option value="">Choose…</option>
             {MATERIAL_CATEGORIES.map((c) => (
               <optgroup key={c.key} label={c.label}>
@@ -211,19 +219,19 @@ export function MovementModal({ kind, material, materials, orderId, onClose, onD
                 ))}
               </optgroup>
             ))}
-          </Select>
+          </NativeSelect>
         </Field>
         <Field label={`Quantity${m ? ` (${m.unit})` : ''}`} hint={kind === 'adjusted' ? 'Use a minus sign to reduce stock, e.g. -2 for damaged sheets.' : undefined}>
           <Input type="number" inputMode="decimal" step="any" value={qty} onChange={(e) => setQty(e.target.value)} required />
         </Field>
         {kind === 'used' && !orderId && (
           <Field label="For order (optional)" hint="Links the usage to the job. Only orders you can see are listed.">
-            <Select value={order} onChange={(e) => setOrder(e.target.value)}>
+            <NativeSelect value={order} onChange={(e) => setOrder(e.target.value)}>
               <option value="">No order (general use)</option>
               {(orders ?? []).filter((o) => isOpen(o.status)).map((o) => (
                 <option key={o.id} value={o.id}>{o.order_no} · {o.title}</option>
               ))}
-            </Select>
+            </NativeSelect>
           </Field>
         )}
         <Field label={kind === 'adjusted' ? 'Reason (required)' : 'Note'}>
@@ -235,7 +243,7 @@ export function MovementModal({ kind, material, materials, orderId, onClose, onD
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
         </div>
       </form>
-    </Modal>
+    </DialogContent></Dialog>
   )
 }
 
@@ -244,7 +252,7 @@ function MaterialModal({ value, onClose, onDone }: { value: MaterialInput; onClo
   const act = useAction()
   const set = (p: Partial<MaterialInput>) => setM({ ...m, ...p })
   return (
-    <Modal open onClose={onClose} title={m.id ? 'Edit material' : 'Add material'}>
+    <Dialog open onOpenChange={(o) => { if (!o) onClose() }}><DialogContent><DialogHeader><DialogTitle>{m.id ? 'Edit material' : 'Add material'}</DialogTitle></DialogHeader>
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -261,26 +269,24 @@ function MaterialModal({ value, onClose, onDone }: { value: MaterialInput; onClo
         <div className="grid grid-cols-2 gap-3">
           <Field label="Code (optional)"><Input value={m.code} onChange={(e) => set({ code: e.target.value })} /></Field>
           <Field label="Category">
-            <Select value={m.category} onChange={(e) => set({ category: e.target.value as MaterialInput['category'] })}>
+            <NativeSelect value={m.category} onChange={(e) => set({ category: e.target.value as MaterialInput['category'] })}>
               {MATERIAL_CATEGORIES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-            </Select>
+            </NativeSelect>
           </Field>
           <Field label="Unit" hint="e.g. sheet, sqft, roll, pc"><Input value={m.unit} onChange={(e) => set({ unit: e.target.value })} required /></Field>
           <Field label="Low-stock alert at" hint="0 = no alert"><Input type="number" step="any" min={0} value={m.low_stock_level} onChange={(e) => set({ low_stock_level: Number(e.target.value) })} /></Field>
         </div>
         <Field label="Notes"><Textarea value={m.notes} onChange={(e) => set({ notes: e.target.value })} /></Field>
         {m.id && (
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="h-5 w-5 accent-ink" checked={m.active !== false} onChange={(e) => set({ active: e.target.checked })} /> Active
-          </label>
+          <Label className="min-h-11 gap-3 font-normal"><Switch checked={m.active !== false} onCheckedChange={(v) => set({ active: v })} />Active</Label>
         )}
-        {!m.id && <p className="text-xs text-black/50">New materials start at 0. Record the opening stock with “Stock received”.</p>}
+        {!m.id && <p className="text-xs text-foreground/50">New materials start at 0. Record the opening stock with “Stock received”.</p>}
         <ErrorBox error={act.error} />
         <div className="flex gap-2">
           <Button busy={act.busy}>Save</Button>
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
         </div>
       </form>
-    </Modal>
+    </DialogContent></Dialog>
   )
 }

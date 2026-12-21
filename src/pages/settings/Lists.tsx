@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { Button, Card, ErrorBox, Input, PageHeader, Spinner, Toggle } from '../../components/ui'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import { ErrorBox, Loading, PageHeader } from '@/components/app'
 import { api } from '../../data/api'
 import { LOOKUP_LIST_LABELS, type LookupList, type LookupOption } from '../../lib/types'
 import { keyFromLabel } from '../../lib/lookups'
@@ -18,9 +23,9 @@ function Row({ o, onDone }: { o: LookupOption; onDone: () => void }) {
     run(async () => { await api.saveLookup({ list: o.list, key: o.key, label: o.label, sort: o.sort, active: o.active, attrs: o.attrs, ...patch }); onDone() })
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 py-2">
-      <span className={o.active ? '' : 'text-black/40 line-through'}>{o.label}</span>
+      <span className={o.active ? '' : 'text-foreground/40 line-through'}>{o.label}</span>
       <div className="flex items-center gap-3">
-        {flag && <Toggle label={flag.label} checked={o.attrs[flag.attr] === true} onChange={(v) => void save({ attrs: { ...o.attrs, [flag.attr]: v } })} />}
+        {flag && <Label className="min-h-11 gap-3 font-normal"><Switch checked={o.attrs[flag.attr] === true} onCheckedChange={(v) => void save({ attrs: { ...o.attrs, [flag.attr]: v } })} />{flag.label}</Label>}
         <Button variant="ghost" busy={busy} onClick={() => void save({ active: !o.active })}>{o.active ? 'Retire' : 'Bring back'}</Button>
       </div>
       <ErrorBox error={error} />
@@ -32,8 +37,8 @@ function Group({ list, rows, onDone }: { list: LookupList; rows: LookupOption[];
   const [label, setLabel] = useState('')
   const { busy, error, run } = useAction()
   return (
-    <Card title={LOOKUP_LIST_LABELS[list]}>
-      <div className="divide-y divide-black/5">{rows.map((o) => <Row key={o.key} o={o} onDone={onDone} />)}</div>
+    <Card><CardHeader><CardTitle>{LOOKUP_LIST_LABELS[list]}</CardTitle></CardHeader><CardContent>
+      <div className="divide-y divide-foreground/5">{rows.map((o) => <Row key={o.key} o={o} onDone={onDone} />)}</div>
       <div className="mt-3 flex gap-2">
         <Input value={label} placeholder="Add an entry" onChange={(e) => setLabel(e.target.value)} />
         <Button busy={busy} disabled={!label.trim()} onClick={() => void run(async () => {
@@ -43,14 +48,14 @@ function Group({ list, rows, onDone }: { list: LookupList; rows: LookupOption[];
         })}>Add</Button>
       </div>
       <ErrorBox error={error} />
-      <p className="mt-2 text-xs text-black/50">Entries are retired, never deleted, so old records keep their wording.</p>
-    </Card>
+      <p className="mt-2 text-xs text-foreground/50">Entries are retired, never deleted, so old records keep their wording.</p>
+    </CardContent></Card>
   )
 }
 
 export function ListsPage() {
   const { data, loading, reload } = useAsync(() => api.listLookups(), [])
-  if (loading || !data) return <Spinner />
+  if (loading || !data) return <Loading />
   const lists = Object.keys(LOOKUP_LIST_LABELS) as LookupList[]
   return (
     <div className="space-y-4">
