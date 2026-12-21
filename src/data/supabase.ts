@@ -39,10 +39,13 @@ import { supabaseFinance } from './supabase-finance'
 import { supabaseStaffMgmt } from './supabase-staffmgmt'
 import { supabaseCompetency } from './supabase-competency'
 import { supabaseKpi } from './supabase-kpi'
+import { supabaseReview } from './supabase-review'
+import { supabaseCareer } from './supabase-career'
+import { supabaseComp } from './supabase-comp'
 import { supabasePayroll } from './supabase-payroll'
 import { supabaseIntegrity } from './supabase-integrity'
 import type { PayrollApi } from '../lib/payroll'
-import { ApiError, type DataApi, type InventoryApi, type AttendanceApi, type FinanceApi, type HrApi, type IntegrityApi, type StaffMgmtApi, type CompetencyApi, type KpiApi, type OrderFilter, type OrderPatch, type SessionUser } from './contract'
+import { ApiError, type DataApi, type InventoryApi, type AttendanceApi, type FinanceApi, type HrApi, type IntegrityApi, type StaffMgmtApi, type CompetencyApi, type KpiApi, type ReviewApi, type CareerApi, type CompensationApi, type OrderFilter, type OrderPatch, type SessionUser } from './contract'
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
   if (res.error) throw new ApiError(res.error.message)
@@ -411,6 +414,9 @@ export class SupabaseApi implements DataApi {
 
 // Phase 2 to 4 module methods live in their own files and are merged in here.
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging, typescript/no-empty-object-type -- module methods are merged in below
-export interface SupabaseApi extends InventoryApi, AttendanceApi, FinanceApi, HrApi, PayrollApi, IntegrityApi, StaffMgmtApi, CompetencyApi, KpiApi {}
-Object.assign(SupabaseApi.prototype, supabaseInventory, supabaseAttendance, supabaseFinance, supabasePayroll, supabaseIntegrity, supabaseStaffMgmt, supabaseCompetency, supabaseKpi)
+export interface SupabaseApi extends InventoryApi, AttendanceApi, FinanceApi, HrApi, PayrollApi, IntegrityApi, StaffMgmtApi, CompetencyApi, KpiApi, ReviewApi, CareerApi, CompensationApi {}
+Object.assign(SupabaseApi.prototype, supabaseInventory, supabaseAttendance, supabaseFinance, supabasePayroll, supabaseIntegrity, supabaseStaffMgmt, supabaseCompetency, supabaseKpi, supabaseReview, supabaseCareer, supabaseComp)
+
+
+
 

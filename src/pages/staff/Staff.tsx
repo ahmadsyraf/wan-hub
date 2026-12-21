@@ -1,9 +1,11 @@
-// Phase 3: Staff Management. Owner sees everyone; other staff see only their own record (database RLS).
+﻿// Phase 3: Staff Management. Owner sees everyone; other staff see only their own record (database RLS).
 import { Avatar, PhotoEditor } from '../../components/Avatar'
 import { isIdLogin, loginLabel } from '../../lib/loginId'
 import { DatePicker } from '../../components/DatePicker'
 import { useState } from 'react'
 import { StaffHr } from './StaffHr'
+import { StaffDashboard } from './StaffDashboard'
+import { SalarySimulator } from './StaffPay'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useMe } from '../../auth/AuthContext'
 import { Card, Empty, ErrorBox, Input, PageHeader, Pill, Spinner } from '../../components/ui'
@@ -39,6 +41,8 @@ export function StaffList() {
           <div className="divide-y divide-black/5">{pending.data.map((r) => <OvertimeRow key={r.id} r={r} isOwner showName onChange={() => void pending.reload()} />)}</div>
         </Card>
       )}
+      <StaffDashboard />
+      <SalarySimulator />
       <Input className="max-w-xs" placeholder="Search name or job title" value={q} onChange={(e) => setQ(e.target.value)} />
       <Card>
         {!profiles ? <Spinner /> : (
@@ -135,3 +139,4 @@ function StaffRecord({ userId, isOwner }: { userId: string; isOwner: boolean }) 
     </div>
   )
 }
+

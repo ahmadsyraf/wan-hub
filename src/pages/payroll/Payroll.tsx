@@ -28,6 +28,7 @@ import {
   type PayslipInput,
 } from '../../lib/payroll'
 import type { Profile } from '../../lib/types'
+import { salaryOn } from '../../lib/compensation'
 import { useAction, useAsync } from '../../lib/useAsync'
 import { trackedStaff, useAttendanceData } from '../attendance/AttendanceAdmin'
 
@@ -61,7 +62,8 @@ export function PayrollPage() {
   const otReq = useAsync(() => api.listOvertime({ status: 'approved' }), [])
   const attTo = monthEndDay(month) > klDay() ? klDay() : monthEndDay(month)
   const att = useAttendanceData(period, attTo < period ? period : attTo)
-  const [edit, setEdit] = useState<{ value: PayslipInput; name: string; att: AttCount } | null>(null)
+  const salaryRecs = useAsync(() => api.listAllSalaryChanges(), [])
+  const [edit, setEdit] = useState<{ value: PayslipInput; name: string; att: AttCount; salary: { amount: number; from: string } | null } | null>(null)
   const [view, setView] = useState<Payslip | null>(null)
   const [selected, setSelected] = useState<string[]>([])
   const [confirmPaid, setConfirmPaid] = useState(false)
@@ -102,10 +104,14 @@ export function PayrollPage() {
     const last = (prev.data ?? []).find((s) => s.user_id === p.id)
     const att: AttCount = { absent: sums.find((x) => x.user_id === p.id)?.absent ?? 0, unpaid: unpaidLeave(p.id), partial: false, ot: overtimeFromRequests(approvedOt, p.id, att_closed) }
     let value = ex ? { ...ex, allowances: ex.allowances.map((l) => ({ ...l })), deductions: ex.deductions.map((l) => ({ ...l })) } : last ? copyPayslip(last, period) : emptyPayslip(p.id, period)
+    // Salary record (Staff > Salary and bonus): the salary in force on the last day of the month. A NEW payslip starts from it;
+    // a saved draft is left alone and only shows a hint. Always a suggestion: the Owner types or confirms the final amount.
+    const rec = salaryOn((salaryRecs.data ?? []).filter((c) => c.user_id === p.id), monthEndDay(month))
+    if (rec && !ex) value = { ...value, basic: rec.new_amount }
     // New payslip: add the suggestion. Saved draft: refresh it only if the suggestion is still there (the Owner may have removed it).
     const follow = !ex || ex.deductions.some((l) => l.auto === 'attendance')
     if (follow) value = withAttendanceDeduction(value, att.absent, att.unpaid)
-    setEdit({ name: p.full_name, value, att: { ...att, follow } })
+    setEdit({ name: p.full_name, value, att: { ...att, follow }, salary: rec ? { amount: rec.new_amount, from: rec.effective_date } : null })
   }
 
   const transfers = bankFileRows(toPay, (details.data ?? []).map((d) => ({ ...d, full_name: name(d.user_id) })))
@@ -238,7 +244,7 @@ export function PayrollPage() {
         <p className="mt-3 text-xs text-black/50">To include salaries in Finance, add the total staff cost as an expense (“Salaries paid”).</p>
       </Card>
 
-      {edit && <PayslipEditor name={edit.name} value={edit.value} att={edit.att} onClose={() => setEdit(null)} onDone={reload} />}
+      {edit && <PayslipEditor name={edit.name} value={edit.value} att={edit.att} salary={edit.salary} onClose={() => setEdit(null)} onDone={reload} />}
       {view && <PayslipModal slip={view} profile={all.find((p) => p.id === view.user_id)} details={(details.data ?? []).find((d) => d.user_id === view.user_id) ?? null} onClose={() => setView(null)} />}
     </div>
   )
@@ -310,7 +316,7 @@ function Lines({ title, lines, onChange, placeholder }: { title: string; lines: 
   )
 }
 
-function PayslipEditor({ name, value, att, onClose, onDone }: { name: string; value: PayslipInput; att: AttCount; onClose: () => void; onDone: () => void }) {
+function PayslipEditor({ name, value, att, salary, onClose, onDone }: { name: string; value: PayslipInput; att: AttCount; salary: { amount: number; from: string } | null; onClose: () => void; onDone: () => void }) {
   const [p, setP] = useState(value)
   const act = useAction()
   const [follow, setFollow] = useState(!!att.follow)
@@ -340,6 +346,13 @@ function PayslipEditor({ name, value, att, onClose, onDone }: { name: string; va
           <Field label="Basic salary (RM)"><Money value={p.basic} onChange={(n) => set({ basic: n })} /></Field>
           <Field label="Overtime pay (RM)"><Money value={p.overtime} onChange={(n) => set({ overtime: n })} /></Field>
         </div>
+        {salary && (
+          <p className="-mt-2 text-xs text-black/60">
+            Salary record: RM {salary.amount.toFixed(2)} (from {salary.from}).{' '}
+            {p.basic === salary.amount ? 'The basic salary above matches it.' : <button type="button" className="underline" onClick={() => set({ basic: salary.amount })}>Use it as the basic salary</button>}
+            {' '}It is only a reference; confirm the amount before you save.
+          </p>
+        )}
         <Lines title="Allowances" placeholder="e.g. Transport" lines={p.allowances} onChange={(l) => set({ allowances: l })} />
         {otTotalMin > 0 && (
           <div className="rounded-xl border border-black/10 p-3 text-xs text-black/70">

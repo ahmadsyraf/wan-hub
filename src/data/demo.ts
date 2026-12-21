@@ -47,7 +47,7 @@ import type {
 } from '../lib/types'
 import { allowedTransitions, isOpen, STATUSES, type OrderStatus } from '../lib/workflow'
 import { countLoad, DEFAULT_SCHEDULE_SETTINGS, validateScheduleSettings, type ScheduleSettings } from '../lib/schedule'
-import { ApiError, type DataApi, type InventoryApi, type AttendanceApi, type FinanceApi, type HrApi, type IntegrityApi, type StaffMgmtApi, type CompetencyApi, type KpiApi, type OrderFilter, type OrderPatch, type SessionUser } from './contract'
+import { ApiError, type DataApi, type InventoryApi, type AttendanceApi, type FinanceApi, type HrApi, type IntegrityApi, type StaffMgmtApi, type CompetencyApi, type KpiApi, type ReviewApi, type CareerApi, type CompensationApi, type OrderFilter, type OrderPatch, type SessionUser } from './contract'
 import type { PayrollApi } from '../lib/payroll'
 import { buildSeed, seedInventory } from './seed'
 import { demoInventory, type InventoryTables } from './demo-inventory'
@@ -57,12 +57,15 @@ import { demoPayroll, seedPayroll, type PayrollTables } from './demo-payroll'
 import { demoStaffMgmt, upgradeStaffMgmt, type StaffMgmtTables } from './demo-staffmgmt'
 import { demoCompetency, upgradeCompetency, type CompetencyTables } from './demo-competency'
 import { demoKpi, upgradeKpi, type KpiTables } from './demo-kpi'
+import { demoReview, upgradeReview, type ReviewTables } from './demo-review'
+import { demoCareer, upgradeCareer, type CareerTables } from './demo-career'
+import { demoComp, upgradeComp, type CompTables } from './demo-comp'
 import { demoIntegrity, lookupActive, upgradeIntegrity, type IntegrityTables } from './demo-integrity'
 
 export type DemoUser = Profile & { password: string }
 type DemoFile = OrderFile & { data_url: string }
 
-export interface DemoDb extends InventoryTables, AttendanceTables, FinanceTables, PayrollTables, IntegrityTables, StaffMgmtTables, CompetencyTables, KpiTables {
+export interface DemoDb extends InventoryTables, AttendanceTables, FinanceTables, PayrollTables, IntegrityTables, StaffMgmtTables, CompetencyTables, KpiTables, ReviewTables, CareerTables, CompTables {
   /** user id -> JPEG data URL (added later; may be missing in older demo data) */
   profile_photos?: Record<string, string>
   version: 1
@@ -166,6 +169,12 @@ export class DemoApi implements DataApi {
           upgradeStaffMgmt(db)
           if (!db.skill_defs) {
             upgradeCompetency(db)
+            this.save(db, false)
+          }
+          upgradeReview(db)
+          upgradeComp(db)
+          if (!db.career_levels) {
+            upgradeCareer(db)
             this.save(db, false)
           }
           if (!db.kpi_defs) {
@@ -1006,8 +1015,8 @@ export class DemoApi implements DataApi {
 
 // Phase 2 to 4 module methods live in their own files and are merged in here.
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging, typescript/no-empty-object-type -- module methods are merged in below
-export interface DemoApi extends InventoryApi, AttendanceApi, FinanceApi, HrApi, PayrollApi, IntegrityApi, StaffMgmtApi, CompetencyApi, KpiApi {}
-Object.assign(DemoApi.prototype, demoInventory, demoAttendance, demoFinance, demoPayroll, demoIntegrity, demoStaffMgmt, demoCompetency, demoKpi)
+export interface DemoApi extends InventoryApi, AttendanceApi, FinanceApi, HrApi, PayrollApi, IntegrityApi, StaffMgmtApi, CompetencyApi, KpiApi, ReviewApi, CareerApi, CompensationApi {}
+Object.assign(DemoApi.prototype, demoInventory, demoAttendance, demoFinance, demoPayroll, demoIntegrity, demoStaffMgmt, demoCompetency, demoKpi, demoReview, demoCareer, demoComp)
 
 /** Exported for tests. */
 export { buildDisplayFeed }
@@ -1070,4 +1079,7 @@ function buildDisplayFeed(db: DemoDb, display: DisplayName): DisplayFeed {
     orders,
   }
 }
+
+
+
 

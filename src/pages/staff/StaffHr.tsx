@@ -12,7 +12,11 @@ import { EMPLOYMENT_STATUS, EMPLOYMENT_TYPES, type EmploymentStatus, type Employ
 import type { Role } from '../../lib/permissions'
 import { useAction, useAsync } from '../../lib/useAsync'
 import { DocumentsCard } from './StaffDocuments'
+import { CareerCard } from './StaffCareer'
+import { PayCard } from './StaffPay'
 import { KpiCard } from './StaffKpi'
+import { ReviewsCard } from './StaffReviews'
+import { Link } from 'react-router-dom'
 import { SkillMatrixCard } from './StaffSkills'
 import { OvertimeCard, ScheduleCard } from './StaffWork'
 
@@ -25,11 +29,15 @@ export function StaffHr({ userId, isOwner, role }: { userId: string; isOwner: bo
       <ScheduleCard userId={userId} isOwner={isOwner} />
       <LeaveBalance userId={userId} isOwner={isOwner} />
       <OvertimeCard userId={userId} isOwner={isOwner} role={role} />
+      <CareerCard userId={userId} isOwner={isOwner} role={role} />
+      <PayCard userId={userId} isOwner={isOwner} />
       <SkillMatrixCard userId={userId} isOwner={isOwner} role={role} />
       <TrainingCard userId={userId} isOwner={isOwner} />
       <DocumentsCard userId={userId} isOwner={isOwner} />
       <PerformanceCard userId={userId} />
       <KpiCard userId={userId} isOwner={isOwner} role={role} />
+      <ReviewsCard userId={userId} isOwner={isOwner} role={role} />
+      {isOwner && <div className="text-right"><Link to={`/staff/${userId}/report`} className="text-sm underline">Open printable staff report</Link></div>}
     </>
   )
 }
@@ -213,5 +221,7 @@ function PerformanceCard({ userId }: { userId: string }) {
     </Card>
   )
 }
+
+
 
 

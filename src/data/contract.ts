@@ -37,7 +37,10 @@ import type {
   UserPermission,
 } from '../lib/types'
 import type { OrderStatus } from '../lib/workflow'
-import type { AutoMetric, KpiDefinition, KpiKind, KpiScore } from '../lib/kpi'
+import type { Bonus, SalaryBand, SalaryChange, SalaryKind } from '../lib/compensation'
+import type { CareerLevel, StaffLevel } from '../lib/career'
+import type { PerformanceReview, ReviewType } from '../lib/review'
+import type { AutoMetric,KpiDefinition, KpiKind, KpiScore } from '../lib/kpi'
 import type { AttendanceRequest, AttendanceSettings, DateRange, GeoReading, LeaveRequest, LeaveType, MonthSummary, Punch, PunchKind, PunchMethod, SiteCheckin } from '../lib/attendance'
 import type { OvertimeRequest, OvertimeStatus, StaffSchedule } from '../lib/staffmgmt'
 import type { DocumentCategory, SkillAssessment, SkillDefinition, SkillDepartment, StaffDocument } from '../lib/competency'
@@ -197,7 +200,43 @@ export interface KpiApi {
   scoreKpi(s: { user_id: string; kpi_id: string; period: string; score: number; note: string }): Promise<void>
 }
 
-export interface DataApi extends InventoryApi, AttendanceApi, FinanceApi, HrApi, PayrollApi, IntegrityApi, StaffMgmtApi, CompetencyApi, KpiApi {
+/** Staff Management Stage C3 (migration 0016): performance reviews. */
+export interface ReviewApi {
+  /** Owner: every review of a person with history. Staff: only their own newest review of a period, and only if shared. */
+  listReviews(userId: string): Promise<PerformanceReview[]>
+  /** Owner only. Adds a new version; earlier ones are kept and the newest counts. */
+  saveReview(r: { user_id: string; period_type: ReviewType; period: string; strengths: string; improvements: string; goals: string; comment: string; kpi_total: number | null; share: boolean }): Promise<void>
+}
+
+/** Staff Management Stage D (migration 0017): career levels. Roles never change; only the level does. */
+export interface CareerApi {
+  /** Everyone can read the level list (Owner also sees retired levels). */
+  listCareerLevels(): Promise<CareerLevel[]>
+  /** Owner only. Without an id it adds a level; with an id it edits or retires it. */
+  saveCareerLevel(d: { id?: string; department: SkillDepartment; name: string; rank: number; description?: string; min_months: number | null; min_kpi: number | null; min_avg_skill: number | null; active?: boolean }): Promise<void>
+  /** Level history of one person. Staff see their own; the Owner sees everyone. */
+  listStaffLevels(userId: string): Promise<StaffLevel[]>
+  /** Owner only. Adds to the history with a reason; earlier entries stay. Does not change salary. */
+  setStaffLevel(s: { user_id: string; level_id: string; effective_date: string; reason: string }): Promise<void>
+}
+
+/** Staff Management Stage E (migration 0018): salary bands, salary history, bonuses. Owner records everything; nothing is automatic. */
+export interface CompensationApi {
+  /** Owner only. One band per career level; none exist until the Owner sets them. */
+  listSalaryBands(): Promise<SalaryBand[]>
+  saveSalaryBand(b: { level_id: string; min_salary: number; max_salary: number }): Promise<void>
+  /** Salary history of one person. Staff see their own; the Owner sees everyone. */
+  listSalaryChanges(userId: string): Promise<SalaryChange[]>
+  /** Owner only: everyone's history (for the increment simulator). */
+  listAllSalaryChanges(): Promise<SalaryChange[]>
+  /** Owner only. Recording is the approval; it adds to the history and does not edit a payslip. */
+  recordSalaryChange(c: { user_id: string; effective_date: string; new_amount: number; kind: SalaryKind; level_id: string | null; reason: string }): Promise<void>
+  listBonuses(userId: string): Promise<Bonus[]>
+  /** Owner only. */
+  recordBonus(b: { user_id: string; awarded_on: string; amount: number; reason: string }): Promise<void>
+}
+
+export interface DataApi extends InventoryApi, AttendanceApi, FinanceApi, HrApi, PayrollApi, IntegrityApi, StaffMgmtApi, CompetencyApi, KpiApi, ReviewApi, CareerApi, CompensationApi {
   readonly mode: 'demo' | 'supabase'
 
   // Auth

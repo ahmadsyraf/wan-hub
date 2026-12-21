@@ -39,6 +39,12 @@ export function buildSeed(): DemoDb {
     staff_documents: [],
     kpi_defs: undefined as never, // filled by upgradeKpi()
     kpi_scores: [],
+    performance_reviews: [],
+    career_levels: undefined as never, // filled by upgradeCareer()
+    staff_levels: [],
+    salary_bands: [],
+    salary_changes: [],
+    bonuses: [],
     overtime_requests: [],
     deadline_changes: [],
     assignment_history: [],
@@ -303,4 +309,7 @@ export function seedInventory(db: Pick<DemoDb, 'orders'>): InventoryTables {
   }
   return t
 }
+
+
+
 

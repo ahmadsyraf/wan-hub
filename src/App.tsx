@@ -11,6 +11,7 @@ import { MyPayslips, PayrollPage } from './pages/payroll/Payroll'
 import MyAttendance, { AttendanceLayout, LeavePage } from './pages/attendance/Attendance'
 import { AttendanceSettingsPage, QrPoster, ReportPage, RequestsPage, TeamToday } from './pages/attendance/AttendanceAdmin'
 import { StaffDetail, StaffList } from './pages/staff/Staff'
+import { StaffReport } from './pages/staff/StaffReport'
 import InventoryPage from './pages/inventory/Inventory'
 import MaterialCostPage from './pages/inventory/MaterialCost'
 import Login from './pages/Login'
@@ -84,6 +85,7 @@ export default function App() {
             <Route path="material-cost" element={<Guard module="material_cost" min="full"><MaterialCostPage /></Guard>} />
             <Route path="staff" element={<Guard module="staff"><StaffList /></Guard>} />
             <Route path="staff/:id" element={<Guard module="staff"><StaffDetail /></Guard>} />
+            <Route path="staff/:id/report" element={<Guard module="staff"><StaffReport /></Guard>} />
             <Route path="attendance" element={<AttendanceLayout />}>
               <Route index element={<MyAttendance />} />
               <Route path="leave" element={<LeavePage />} />

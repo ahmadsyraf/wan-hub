@@ -12,7 +12,7 @@ export function DemoBanner() {
   const [ask, setAsk] = useState(false)
   if (api.mode !== 'demo') return null
   return (
-    <div className="bg-red-600 px-3 py-1.5 text-center text-xs font-semibold text-white">
+    <div className="sticky top-0 z-50 flex h-7 items-center justify-center bg-red-600 px-3 text-center text-xs font-semibold text-white">
       DEMO PREVIEW · MOCK DATA ONLY · not connected to a real database ·{' '}
       <button className="underline" onClick={() => setAsk(true)}>
         Reset demo data
@@ -39,6 +39,7 @@ export function Layout() {
   useEffect(() => {
     void refreshPhotos()
   }, [profile.id])
+  const banner = api.mode === 'demo' ? '1.75rem' : '0px'
   const items = visibleNav(user.permissions, profile.role)
   const phase1 = items.filter((i) => i.phase <= BUILT_PHASE)
   const later = items.filter((i) => i.phase > BUILT_PHASE)
@@ -53,7 +54,8 @@ export function Layout() {
     <div className="flex min-h-screen flex-col">
       <DemoBanner />
       <div className="flex flex-1">
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-ink p-4 md:flex">
+        {/* The demo banner (1.75rem) stays pinned on top, so the sidebar sits below it and fits the rest of the screen: nothing is cut off. */}
+        <aside className="sticky hidden w-64 shrink-0 flex-col bg-ink p-4 md:flex" style={{ top: banner, height: `calc(100vh - ${banner})` }}>
           <Logo light />
           <nav className="mt-6 flex flex-1 flex-col gap-1 overflow-y-auto">
             <NavLink to="/" end className={linkCls}>
@@ -94,7 +96,7 @@ export function Layout() {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex items-center justify-between bg-ink px-4 py-3 md:hidden">
+          <header className="sticky z-30 flex items-center justify-between bg-ink px-4 py-3 md:hidden" style={{ top: banner }}>
             <Logo light />
             <NavLink to="/profile" aria-label="My profile">
               <Avatar userId={profile.id} name={profile.full_name} />

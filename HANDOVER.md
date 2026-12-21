@@ -1,4 +1,4 @@
-# Handover for the developer: WAN ADVERTISING HUB
+﻿# Handover for the developer: WAN ADVERTISING HUB
 
 Read `README.md` for the full picture. This page is the short checklist.
 
@@ -228,3 +228,49 @@ policy: the Owner sets them in the app. The starting list (7 KPIs) is seeded wit
 - Weighted result = weighted average of KPIs that have a score. Shown as a guide only; salary, bonus and promotion stay Owner decisions.
 - Tests: `stagec2.test.ts` and `supabase/tests/c2_kpi_test.sql` (SQL not run yet: needs PostgreSQL).
 - Not in C2: monthly/quarterly reviews, reports/PDF, Owner dashboard (C3), career levels (D), compensation (E).
+
+## Staff Management Stage C3 (migration 0016, 21 Dec 2026) — NOT YET DEPLOYED
+
+- `performance_reviews`: monthly or quarterly review (strengths, to improve, goals, comment) written by the Owner only through `save_review`.
+  Every save is a new row; the newest per person and period counts; nothing is edited or deleted. The KPI result seen at the time is saved as a snapshot.
+  The Owner chooses per review whether the employee can see it. Staff see only their own NEWEST review of a period and only if shared
+  (a newer unshared version hides an older shared one). Admin cannot read reviews.
+- Owner dashboard ("Staff overview" at the top of Staff): present/late/absent, KPI result, skills below target, last review, for a chosen month.
+  A guide, not a ranking; "-" means no data. Loads per person (about 10 staff); if staff grow a lot, move it to one SQL function.
+- Printable report per person and month: Staff > person > "Open printable staff report" (browser Print / Save as PDF; print CSS hides the menu). Owner only.
+- Tests: `stagec3.test.ts` and `supabase/tests/c3_reviews_test.sql` (SQL not run yet).
+- Not built: automatic sending of reviews, Excel export, company-wide reports (not asked). Next: D career levels, E compensation (Owner approval always required).
+
+## Staff Management Stage D (migration 0017, 21 Dec 2026) — NOT YET DEPLOYED
+
+Owner decision: roles never change, only junior-to-senior levels; level history is kept; criteria are configurable and never automatic.
+
+- `career_levels` (department, name, rank, description, optional suggested criteria: months in level, KPI result, average skill) and
+  `staff_levels` (history: level, effective date, reason, who recorded it). Starting levels: Junior (1) and Senior (2) per department, no criteria,
+  and nobody is placed in a level until the Owner records it. Names, ranks and criteria are edited in the app ("Edit levels").
+- Only the Owner records a level (`set_staff_level`): reason required, date not in the future, the level must belong to the person's department
+  (or "all"), retired levels cannot be used. History is never edited or deleted. A level change does NOT change role, access or salary.
+- Readiness panel (Owner only, `src/lib/career.ts`): compares the person with the criteria of the NEXT level up. Only configured criteria are
+  checked; missing data shows "No data", never a pass. With no criteria set it never says "ready". It is a suggestion: nothing changes until the Owner records it.
+  KPI is taken over the last 3 months; skill is the average of the newest level of each assessed skill.
+- Staff see their own level and history only. Admin sees nothing.
+- Tests: `staged.test.ts` and `supabase/tests/d_career_test.sql` (SQL not run yet).
+- Not in D: salary bands, increment simulator, bonus, promotion-linked pay (Stage E; always needs explicit Owner approval).
+
+## Staff Management Stage E (migration 0018, 21 Dec 2026) — NOT YET DEPLOYED
+
+Rule: salary, bonus and promotion changes need the Owner's explicit approval, never automatic. Bands, increments and bonuses are typed by the
+Owner; NOTHING is seeded or suggested (no band, salary, rate or bonus exists until the Owner enters it).
+
+- `salary_bands` (one reference range per career level, Owner-only read and write), `salary_changes` (salary history: start, increment, promotion,
+  adjustment; old amount worked out by the server; effective date may be up to a year ahead = "scheduled"), `bonuses`. All append-only (no edit or
+  delete), audited, written only by Owner functions (`save_salary_band`, `record_salary_change`, `record_bonus`) with a required reason.
+  Recording is the approval ("Approve and record").
+- Staff see only their OWN salary history and bonuses (Owner decision). Admin sees nothing. Bands are Owner only.
+- Increment simulator (Staff list, Owner): the Owner types a percentage per person; it shows the new salary, the extra monthly/yearly cost
+  (before EPF/SOCSO/EIS) and whether it stays inside the level's band. Nothing is saved from the table. No percentage is suggested.
+- It does NOT change payslips. Payroll still uses the basic pay entered on each payslip; the current salary on the staff record is a reference.
+  UPDATE (Owner agreed): when you Start a NEW payslip, the basic salary is prefilled from the salary record in force on the LAST day of that month (so a rise that starts mid-month is used for the whole month; adjust by hand if you prorate). A saved draft is not changed; the editor only shows a hint with a "Use it" button. The Owner still confirms the amount.
+- Tests: `stagee.test.ts` and `supabase/tests/e_compensation_test.sql` (SQL not run yet).
+- Not built: bonus rules/formulas, automatic promotion pay, export of pay history.
+
