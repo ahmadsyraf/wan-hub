@@ -1,5 +1,6 @@
 // Phase 3: staff attendance screen (mobile first). Location is read only when a button is pressed.
 import { DatePicker } from '../../components/DatePicker'
+import { CheckIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useMe } from '../../auth/AuthContext'
@@ -178,13 +179,13 @@ export default function MyAttendance() {
 
   return (
     <div className="space-y-4">
-      <section className="overflow-hidden rounded-2xl bg-ink text-white dark:bg-foreground dark:text-background">
+      <section className="overflow-hidden rounded-2xl bg-ink text-white dark:bg-card">
         <div className="bg-brand px-4 py-2 text-ink">
-          <div className="text-sm font-bold tracking-wide">WAN ADVERTISING</div>
+          <div className="text-sm font-semibold tracking-wide">WAN ADVERTISING</div>
           <div className="text-[11px] font-semibold">EMPLOYEE ATTENDANCE</div>
         </div>
         <div className="p-4">
-          <div className="text-4xl font-bold tabular-nums">{now.toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</div>
+          <div className="text-4xl font-semibold tabular-nums">{now.toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', second: '2-digit' })}</div>
           <div className="text-sm text-white/80">{fmtDayLong(today)}</div>
           <div className="mt-1 text-sm text-brand">Work schedule: {scheduleText(today, closedDates)}</div>
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
@@ -241,7 +242,7 @@ export default function MyAttendance() {
               </div>
             </div>
           )}
-          {result?.ok && <p className="mt-3 rounded-xl bg-green-50 p-3 text-sm font-semibold text-green-800">✓ {result.text}</p>}
+          {result?.ok && <p className="mt-3 rounded-xl bg-green-50 p-3 text-sm font-semibold text-green-800"><CheckIcon className="mr-1 inline size-4 align-text-bottom" />{result.text}</p>}
           {err && (
             <div className="mt-3 space-y-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
               <p>{err.text}</p>

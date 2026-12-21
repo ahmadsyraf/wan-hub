@@ -63,14 +63,14 @@ export default function FinancePage() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {[
-          ['Revenue', tot.revenue, 'bg-ink text-white dark:bg-foreground dark:text-background', 'text-brand'],
+          ['Revenue', tot.revenue, 'bg-ink text-white dark:bg-card', 'text-brand'],
           ['Gross profit (jobs)', tot.gross, 'bg-card', ''],
           ['Expenses', tot.exp, 'bg-card', ''],
           ['Net profit', tot.net, tot.net < 0 ? 'bg-red-600 text-white' : 'bg-brand', ''],
           ['Still to collect (all open)', owed, 'bg-card', ''],
         ].map(([k, v, cls, num]) => (
           <div key={k as string} className={`rounded-2xl p-4 ${cls}`}>
-            <div className={`text-xl font-bold ${num}`}>{formatRM(v as number)}</div>
+            <div className={`text-xl font-semibold ${num}`}>{formatRM(v as number)}</div>
             <div className="text-sm opacity-80">{k}</div>
           </div>
         ))}
@@ -110,7 +110,7 @@ export default function FinancePage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase text-foreground/50">
+                <tr className="text-left text-xs text-foreground/50">
                   <th className="py-2">Job</th><th>Completed</th><th className="text-right">Revenue</th><th className="text-right">Materials</th><th className="text-right">Other</th><th className="text-right">Profit</th><th className="text-right">Margin</th>
                 </tr>
               </thead>

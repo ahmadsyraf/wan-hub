@@ -53,7 +53,7 @@ export function ReviewsCard({ userId, isOwner, role }: { userId: string; isOwner
                 </span>
               </div>
               {([['Strengths', r.strengths], ['To improve', r.improvements], ['Goals', r.goals], ['Comment', r.comment]] as const).filter(([, t]) => t).map(([k, t]) => (
-                <div key={k} className="mt-2"><div className="text-xs font-semibold uppercase text-foreground/50">{k}</div><div className="whitespace-pre-wrap">{t}</div></div>
+                <div key={k} className="mt-2"><div className="text-xs font-semibold text-foreground/50">{k}</div><div className="whitespace-pre-wrap">{t}</div></div>
               ))}
             </div>
           ))}

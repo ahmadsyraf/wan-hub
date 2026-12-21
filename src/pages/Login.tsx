@@ -41,7 +41,7 @@ export default function Login() {
               void go(email, password)
             }}
           >
-            <h1 className="text-lg font-bold">Sign in to HUB</h1>
+            <h1 className="text-lg font-semibold">Sign in to HUB</h1>
             <Field label="ID or email">
               <Input type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </Field>

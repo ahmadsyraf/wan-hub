@@ -230,7 +230,7 @@ export function DeadlineHistory({ o, lookups, staff }: { o: Detail; lookups: Loo
   const name = (id: string | null) => staff.find((s) => s.id === id)?.full_name ?? ''
   return (
     <div className="mt-3 rounded-xl bg-foreground/[0.03] p-3 text-xs">
-      <div className="mb-1 font-semibold uppercase text-foreground/50">Deadline history</div>
+      <div className="mb-1 font-semibold text-foreground/50">Deadline history</div>
       <div>Original: {formatDateTime(o.original_deadline ?? null)}</div>
       {o.deadline_changes.map((c) => (
         <div key={c.id}>

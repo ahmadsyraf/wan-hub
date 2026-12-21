@@ -62,7 +62,7 @@ function EmploymentCard({ userId, isOwner }: { userId: string; isOwner: boolean 
       <Card><CardHeader><CardTitle>Employment</CardTitle></CardHeader><CardContent>
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           {[['Employee ID', d.employee_no || '–'], ['Status', EMPLOYMENT_STATUS[d.employment_status]], ['Supervisor', (names.data ?? []).find((n) => n.id === d.supervisor_id)?.full_name ?? '–'], ['Last working day', d.end_date ? formatDate(`${d.end_date}T00:00:00+08:00`) : '–'], ['Start date', d.start_date ? formatDate(`${d.start_date}T00:00:00+08:00`) : '–'], ['Type', EMPLOYMENT_TYPES[d.employment_type]], ['Emergency contact', d.emergency_contact_name || '–'], ['Emergency phone', d.emergency_contact_phone || '–'], ['IC number', d.ic_no || '–'], ['Bank', d.bank_name || '–'], ['Account number', d.bank_account_no || '–']].map(([k, v]) => (
-            <div key={k}><dt className="text-xs font-semibold uppercase text-foreground/50">{k}</dt><dd>{v}</dd></div>
+            <div key={k}><dt className="text-xs font-semibold text-foreground/50">{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
       </CardContent></Card>
@@ -200,7 +200,7 @@ function PerformanceCard({ userId }: { userId: string }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase text-foreground/50">
+              <tr className="text-left text-xs text-foreground/50">
                 <th className="py-2">Job type</th><th>Completed</th><th>On time</th><th>Late (customer)</th><th>Late (outside cause)</th><th>Late (other)</th><th>Taken off job</th><th>Steps done</th><th>Design errors</th><th>Confirmed issues</th>
               </tr>
             </thead>

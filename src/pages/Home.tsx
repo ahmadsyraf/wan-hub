@@ -13,6 +13,11 @@ import { useAsync } from '../lib/useAsync'
 import { isOpen, isOverdue } from '../lib/workflow'
 import { isLowStock } from '../lib/inventory'
 
+// Stat cards are quiet surfaces: the figure carries the meaning, a small dot flags what needs attention.
+const statCard = 'rounded-xl border border-border bg-card p-5 transition-colors hover:bg-muted'
+const statFigure = 'text-3xl font-semibold tabular-nums'
+const statLabel = 'mt-1 flex items-center gap-2 text-sm text-foreground/60'
+
 export default function Home() {
   const me = useMe()
   const hasOrders = can(me.permissions, 'orders', 'limited')
@@ -27,36 +32,36 @@ export default function Home() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Hi, ${me.profile.full_name.split(' ')[0]}`} subtitle={formatDate(new Date().toISOString())} />
+      <PageHeader title="Today" subtitle={formatDate(new Date().toISOString())} />
       <InstallPrompt />
 
       {(hasOrders || hasInventory) && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {hasOrders && <>
-          <Link to="/orders" className="rounded-2xl bg-ink p-4 text-white">
-            <div className="text-3xl font-bold text-brand">{myOpen.length}</div>
-            <div className="text-sm">My open jobs</div>
+          <Link to="/orders" className={statCard}>
+            <div className={statFigure}>{myOpen.length}</div>
+            <div className={statLabel}>My open jobs</div>
           </Link>
-          <Link to="/orders/list/all?overdue=1" className={`rounded-2xl p-4 ${overdue.length ? 'bg-red-600 text-white' : 'bg-card'}`}>
-            <div className="text-3xl font-bold">{overdue.length}</div>
-            <div className="text-sm">Overdue {me.permissions.orders === 'limited' ? '(my jobs)' : ''}</div>
+          <Link to="/orders/list/all?overdue=1" className={statCard}>
+            <div className={`${statFigure} ${overdue.length ? 'text-red-600 dark:text-red-400' : ''}`}>{overdue.length}</div>
+            <div className={statLabel}>{overdue.length > 0 && <span className="size-2 rounded-full bg-red-600" />}Overdue{me.permissions.orders === 'limited' ? ' (my jobs)' : ''}</div>
           </Link>
           </>}
           {hasInventory && (
-            <Link to="/inventory" className={`rounded-2xl p-4 ${lowStock.length ? 'bg-brand' : 'bg-card'}`}>
-              <div className="text-3xl font-bold">{lowStock.length}</div>
-              <div className="text-sm">Low-stock materials</div>
+            <Link to="/inventory" className={statCard}>
+              <div className={statFigure}>{lowStock.length}</div>
+              <div className={statLabel}>{lowStock.length > 0 && <span className="size-2 rounded-full bg-brand" />}Low-stock materials</div>
             </Link>
           )}
         </div>
       )}
 
       <div>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-foreground/60">Modules</h2>
+        <h2 className="mb-3 text-sm font-semibold text-foreground/60">Modules</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {tiles.map((t) => (
             <Link key={t.to} to={t.to} className={`rounded-2xl border border-foreground/5 bg-card p-4 shadow-sm hover:border-brand ${t.phase > BUILT_PHASE ? 'opacity-60' : ''}`}>
-              <div className="text-2xl">{t.icon}</div>
+              <t.icon className="size-6 text-foreground/60" strokeWidth={1.75} />
               <div className="mt-2 font-semibold">{t.label}</div>
               <div className="text-xs text-foreground/50">{t.phase > BUILT_PHASE ? `Coming in Phase ${t.phase}` : t.description}</div>
             </Link>

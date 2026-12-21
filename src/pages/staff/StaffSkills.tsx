@@ -92,7 +92,7 @@ function SkillDetail({ row, userId, isOwner, onSaved }: { row: SkillRow; userId:
         </div>
       )}
       <div>
-        <div className="text-xs font-semibold uppercase text-foreground/50">History</div>
+        <div className="text-xs font-semibold text-foreground/50">History</div>
         {!row.history.length ? <div className="text-xs text-foreground/50">No assessments yet.</div> : (
           <ul className="mt-1 space-y-0.5 text-xs">
             {row.history.map((h) => <li key={h.id}>{dateText(h.assessed_on)}: level {h.level}{h.target_level != null ? ` (target ${h.target_level})` : ''}{h.assessed_by_name ? `, ${h.assessed_by_name}` : ''}{h.evidence ? ` — ${h.evidence}` : ''}</li>)}
@@ -126,7 +126,7 @@ function SkillList({ onChange }: { onChange: () => void }) {
         if (!list.length) return null
         return (
           <div key={dept}>
-            <div className="text-xs font-semibold uppercase text-foreground/50">{SKILL_DEPARTMENTS[dept]}</div>
+            <div className="text-xs font-semibold text-foreground/50">{SKILL_DEPARTMENTS[dept]}</div>
             <div className="divide-y divide-foreground/5 text-sm">
               {list.map((d) => (
                 <div key={d.id} className="flex items-center justify-between gap-2 py-1">

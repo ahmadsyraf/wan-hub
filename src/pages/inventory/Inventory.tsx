@@ -65,11 +65,11 @@ export default function InventoryPage() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <button onClick={() => setLowOnly(!lowOnly)} className={`rounded-2xl p-4 text-left ${lowCount ? 'bg-red-600 text-white' : 'bg-card'} ${lowOnly ? 'ring-4 ring-brand' : ''}`}>
-          <div className="text-3xl font-bold">{lowCount}</div>
+          <div className="text-3xl font-semibold">{lowCount}</div>
           <div className="text-sm">Low stock {lowOnly ? '(showing)' : ''}</div>
         </button>
         <div className="rounded-2xl bg-card p-4">
-          <div className="text-3xl font-bold">{(materials ?? []).filter((m) => m.active).length}</div>
+          <div className="text-3xl font-semibold">{(materials ?? []).filter((m) => m.active).length}</div>
           <div className="text-sm text-foreground/60">Active materials</div>
         </div>
       </div>
@@ -105,7 +105,7 @@ export default function InventoryPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   {isLowStock(m) && <Badge variant="red">Low stock</Badge>}
-                  <span className="text-lg font-bold">{qtyText(m.on_hand)}</span>
+                  <span className="text-lg font-semibold">{qtyText(m.on_hand)}</span>
                   <span className="text-sm text-foreground/60">{m.unit}</span>
                 </div>
               </button>
@@ -152,7 +152,7 @@ export function MovementList({ moves, showMaterial = true }: { moves: StockMovem
             </div>
           </div>
           <div className="text-right">
-            <div className={`font-bold ${x.qty < 0 ? 'text-red-700' : 'text-green-700'}`}>{x.qty > 0 ? '+' : ''}{qtyText(x.qty)} {x.unit}</div>
+            <div className={`font-semibold ${x.qty < 0 ? 'text-red-700' : 'text-green-700'}`}>{x.qty > 0 ? '+' : ''}{qtyText(x.qty)} {x.unit}</div>
             <div className="text-xs text-foreground/50">balance {qtyText(x.balance_after)}</div>
           </div>
         </div>
@@ -168,8 +168,8 @@ function MaterialDetail({ m, canManage, canUse, onClose, onMove, onEdit }: { m: 
       <div className="space-y-4">
         <div className="flex items-end justify-between">
           <div>
-            <div className="text-xs font-semibold uppercase text-foreground/50">On hand</div>
-            <div className="text-3xl font-bold">{qtyText(m.on_hand)} <span className="text-base font-medium text-foreground/60">{m.unit}</span></div>
+            <div className="text-xs font-semibold text-foreground/50">On hand</div>
+            <div className="text-3xl font-semibold">{qtyText(m.on_hand)} <span className="text-base font-medium text-foreground/60">{m.unit}</span></div>
           </div>
           {isLowStock(m) && <Badge variant="red">Low stock</Badge>}
         </div>

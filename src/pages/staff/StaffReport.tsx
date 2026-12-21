@@ -1,5 +1,6 @@
 // Staff Management Stage C3: a printable report for one person and one month (Owner only). Use the browser's Print > Save as PDF.
 import { useState } from 'react'
+import { ChevronLeftIcon } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useMe } from '../../auth/AuthContext'
 import { Button } from '@/components/ui/button'
@@ -40,14 +41,14 @@ export function StaffReport() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <Link to={`/staff/${id}`} className="text-sm underline">← Back</Link>
+        <Link to={`/staff/${id}`} className="inline-flex items-center gap-1 text-sm underline"><ChevronLeftIcon className="size-4" />Back</Link>
         <Input type="month" value={period} max={klDay().slice(0, 7)} onChange={(e) => e.target.value && setPeriod(e.target.value)} className="w-auto" aria-label="Month" />
         <Button variant="dark" className="ml-auto" onClick={() => window.print()}>Print / save as PDF</Button>
       </div>
       <ErrorBox error={profiles.error ?? sum.error ?? kpi.error ?? skills.error ?? reviews.error} />
       <div>
-        <div className="text-xs font-semibold uppercase text-foreground/50">WAN ADVERTISING · Staff report · {period}</div>
-        <h1 className="text-2xl font-bold">{p.full_name}</h1>
+        <div className="text-xs font-semibold text-foreground/50">WAN ADVERTISING · Staff report · {period}</div>
+        <h1 className="text-2xl font-semibold">{p.full_name}</h1>
         <div className="text-sm text-foreground/60">{p.job_title || '–'} · {p.department || '–'} · {ROLE_LABELS[p.role]}</div>
         <div className="text-xs text-foreground/50">Period {formatDate(`${from}T00:00:00+08:00`)} to {formatDate(`${to}T00:00:00+08:00`)}</div>
       </div>
@@ -63,7 +64,7 @@ export function StaffReport() {
       <Card><CardHeader><CardTitle>KPI</CardTitle></CardHeader><CardContent>
         {!kpi.data ? <Loading /> : !kpi.data.results.length ? <Empty><EmptyDescription>No KPIs apply.</EmptyDescription></Empty> : (
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs uppercase text-foreground/50"><th className="py-1">KPI</th><th>Weight</th><th>Score</th></tr></thead>
+            <thead><tr className="text-left text-xs text-foreground/50"><th className="py-1">KPI</th><th>Weight</th><th>Score</th></tr></thead>
             <tbody className="divide-y divide-foreground/5">
               {kpi.data.results.map((r) => <tr key={r.kpi.id}><td className="py-1.5">{r.kpi.name}</td><td>{r.kpi.weight}</td><td>{r.score ?? 'No data'}</td></tr>)}
               <tr className="font-semibold"><td className="py-1.5">Weighted result</td><td></td><td>{kpi.data.total ?? 'Not available'}{kpi.data.total != null && kpi.data.coverage < 1 ? ` (${Math.round(kpi.data.coverage * 100)}% of weight)` : ''}</td></tr>
@@ -88,7 +89,7 @@ export function StaffReport() {
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2"><Badge variant="zinc">{review.period_type} {review.period}</Badge>{review.kpi_total != null && <Badge variant="zinc">KPI {review.kpi_total}</Badge>}</div>
             {([['Strengths', review.strengths], ['To improve', review.improvements], ['Goals', review.goals], ['Comment', review.comment]] as const).filter(([, t]) => t).map(([k, t]) => (
-              <div key={k}><div className="text-xs font-semibold uppercase text-foreground/50">{k}</div><div className="whitespace-pre-wrap">{t}</div></div>
+              <div key={k}><div className="text-xs font-semibold text-foreground/50">{k}</div><div className="whitespace-pre-wrap">{t}</div></div>
             ))}
           </div>
         )}

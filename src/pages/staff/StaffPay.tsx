@@ -51,7 +51,7 @@ export function PayCard({ userId, isOwner }: { userId: string; isOwner: boolean 
 
       {!!changes.data?.length && (
         <div className="mt-3">
-          <div className="text-xs font-semibold uppercase text-foreground/50">Salary history</div>
+          <div className="text-xs font-semibold text-foreground/50">Salary history</div>
           <ul className="mt-1 space-y-1 text-sm">
             {changes.data.map((x) => (
               <li key={x.id}>
@@ -65,7 +65,7 @@ export function PayCard({ userId, isOwner }: { userId: string; isOwner: boolean 
       )}
       {!!bonuses.data?.length && (
         <div className="mt-3">
-          <div className="text-xs font-semibold uppercase text-foreground/50">Bonuses</div>
+          <div className="text-xs font-semibold text-foreground/50">Bonuses</div>
           <ul className="mt-1 space-y-1 text-sm">{bonuses.data.map((x) => <li key={x.id}>{dateText(x.awarded_on)}: <b>{money(x.amount)}</b> — {x.reason}{x.approved_by_name && <span className="text-foreground/50"> ({x.approved_by_name})</span>}</li>)}</ul>
         </div>
       )}
@@ -128,7 +128,7 @@ export function SalarySimulator() {
           {!d.people.length ? <Empty><EmptyDescription>No staff.</EmptyDescription></Empty> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
-                <thead><tr className="text-left text-xs uppercase text-foreground/50"><th className="py-2">Name</th><th>Level</th><th>Current</th><th>Increase %</th><th>New</th><th>Extra / month</th><th>Band</th></tr></thead>
+                <thead><tr className="text-left text-xs text-foreground/50"><th className="py-2">Name</th><th>Level</th><th>Current</th><th>Increase %</th><th>New</th><th>Extra / month</th><th>Band</th></tr></thead>
                 <tbody className="divide-y divide-foreground/5">
                   {sim.rows.map((r) => {
                     const p = d.people.find((x) => x.id === r.user_id)!

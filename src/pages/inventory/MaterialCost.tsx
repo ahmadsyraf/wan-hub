@@ -28,11 +28,11 @@ export default function MaterialCostPage() {
       <ErrorBox error={e1 ?? e2} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="rounded-2xl bg-ink p-4 text-white">
-          <div className="text-2xl font-bold text-brand">{formatRM(stockValue)}</div>
+          <div className="text-2xl font-semibold text-brand">{formatRM(stockValue)}</div>
           <div className="text-sm">Stock value at current cost</div>
         </div>
         <div className={`rounded-2xl p-4 ${noCost ? 'bg-brand/40' : 'bg-card'}`}>
-          <div className="text-2xl font-bold">{noCost}</div>
+          <div className="text-2xl font-semibold">{noCost}</div>
           <div className="text-sm">Active materials with no cost yet</div>
         </div>
       </div>
@@ -44,7 +44,7 @@ export default function MaterialCostPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase text-foreground/50">
+                <tr className="text-left text-xs text-foreground/50">
                   <th className="py-2">Material</th>
                   <th>Unit cost</th>
                   <th>Supplier</th>

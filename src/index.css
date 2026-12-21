@@ -21,6 +21,9 @@ html, body, #root { min-height: 100%; }
 body { @apply antialiased; }
 input, select, textarea { font-size: 16px; } /* avoid iOS zoom on focus */
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+/* Scrollbars hidden everywhere; wheel, touch and keyboard scrolling still work. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 
 @media print {
   aside, nav, header { display: none !important; }

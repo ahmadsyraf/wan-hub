@@ -40,7 +40,7 @@ export function Avatar({ userId, name, size = 'sm', className = '' }: { userId: 
   return src ? (
     <img src={src} alt={name} className={`${SIZES[size]} shrink-0 rounded-full object-cover ${className}`} />
   ) : (
-    <span aria-hidden className={`${SIZES[size]} flex shrink-0 items-center justify-center rounded-full bg-brand font-bold text-ink ${className}`}>
+    <span aria-hidden className={`${SIZES[size]} flex shrink-0 items-center justify-center rounded-full bg-brand font-semibold text-ink ${className}`}>
       {name.trim().slice(0, 1).toUpperCase() || '?'}
     </span>
   )

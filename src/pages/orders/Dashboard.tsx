@@ -1,3 +1,5 @@
+import { PlusIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Link } from 'react-router-dom'
 import { useMe } from '../../auth/AuthContext'
 import { OrderRow } from '../../components/OrderRow'
@@ -28,25 +30,26 @@ export default function OrdersDashboard() {
       <PageHeader
         title="Orders"
         subtitle={me.permissions.orders === 'limited' ? 'Jobs assigned to you' : `${open.length} open orders · updates live`}
-        action={canCreate && <Link to="/orders/new" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold">+ New Order</Link>}
+        action={canCreate && <Button asChild><Link to="/orders/new"><PlusIcon />New order</Link></Button>}
       />
       <ErrorBox error={error} />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+      {/* The open statuses read as one production board, in workflow order; hairlines come from the 1px gaps. */}
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4 lg:grid-cols-8">
         {counts.map(({ s, n }) => (
-          <Link key={s} to={`/orders/list/all?status=${s}`} className="rounded-2xl bg-card p-3 shadow-sm hover:ring-2 hover:ring-brand">
-            <div className="text-2xl font-bold">{n}</div>
-            <div className="text-xs leading-tight text-foreground/60">{STATUS_LABELS[s]}</div>
+          <Link key={s} to={`/orders/list/all?status=${s}`} className="bg-card p-4 transition-colors hover:bg-muted">
+            <div className={`text-2xl font-semibold tabular-nums ${n ? '' : 'text-foreground/30'}`}>{n}</div>
+            <div className="mt-1 text-xs leading-tight text-foreground/60">{STATUS_LABELS[s]}</div>
           </Link>
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card><CardHeader><CardTitle>{<span className="text-red-600">Overdue ({overdue.length})</span>}</CardTitle></CardHeader><CardContent>
+        <Card><CardHeader><CardTitle className="flex items-center gap-2">{overdue.length > 0 && <span className="size-2 rounded-full bg-red-600" />}Overdue<span className="font-mono text-sm text-foreground/50 tabular-nums">{overdue.length}</span></CardTitle></CardHeader><CardContent>
           {overdue.length === 0 ? <Empty><EmptyDescription>Nothing overdue.</EmptyDescription></Empty> : <div className="divide-y divide-foreground/5">{overdue.map((o) => <OrderRow key={o.id} o={o} />)}</div>}
         </CardContent></Card>
-        <Card><CardHeader><CardTitle>{`Due in next 48 hours (${soon.length})`}</CardTitle></CardHeader><CardContent>
+        <Card><CardHeader><CardTitle className="flex items-center gap-2">Due in the next 48 hours<span className="font-mono text-sm text-foreground/50 tabular-nums">{soon.length}</span></CardTitle></CardHeader><CardContent>
           {soon.length === 0 ? <Empty><EmptyDescription>Nothing due soon.</EmptyDescription></Empty> : <div className="divide-y divide-foreground/5">{soon.map((o) => <OrderRow key={o.id} o={o} />)}</div>}
         </CardContent></Card>
-        <Card className="lg:col-span-2"><CardHeader><CardTitle>{`My jobs (${mine.length})`}</CardTitle></CardHeader><CardContent>
+        <Card className="lg:col-span-2"><CardHeader><CardTitle className="flex items-center gap-2">My jobs<span className="font-mono text-sm text-foreground/50 tabular-nums">{mine.length}</span></CardTitle></CardHeader><CardContent>
           {mine.length === 0 ? <Empty><EmptyDescription>No open jobs assigned to you.</EmptyDescription></Empty> : <div className="divide-y divide-foreground/5">{mine.map((o) => <OrderRow key={o.id} o={o} />)}</div>}
         </CardContent></Card>
       </div>

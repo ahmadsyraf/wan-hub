@@ -1,4 +1,5 @@
 import { MovementList, MovementModal } from '../inventory/Inventory'
+import { CheckIcon, ExternalLinkIcon } from 'lucide-react'
 import { getLocationOnce } from '../../lib/geo'
 import { JobCostCard } from '../finance/Finance'
 import { ScheduleDateTime } from '../../components/ScheduleDateTime'
@@ -265,7 +266,7 @@ function customerWaitMs(o: Detail): number {
 
 const Info = ({ k, v }: { k: string; v: React.ReactNode }) => (
   <div>
-    <dt className="text-xs font-semibold uppercase text-foreground/50">{k}</dt>
+    <dt className="text-xs font-semibold text-foreground/50">{k}</dt>
     <dd>{v}</dd>
   </div>
 )
@@ -380,7 +381,7 @@ function PricingCard({ o, perms, onDone }: { o: Detail; perms: PermissionMap; on
             )
           })}
           {p.discount > 0 && <div className="flex justify-between text-foreground/60"><span>Discount</span><span>− {formatRM(p.discount)}</span></div>}
-          <div className="flex justify-between border-t pt-2 text-base font-bold"><span>Total</span><span>{formatRM(p.total)}</span></div>
+          <div className="flex justify-between border-t pt-2 text-base font-semibold"><span>Total</span><span>{formatRM(p.total)}</span></div>
           <div className="text-xs text-foreground/50">Priced {formatDateTime(p.priced_at)}</div>
         </div>
       ) : (
@@ -430,7 +431,7 @@ function InstallationCard({ o, canEdit, onDone }: { o: Detail; canEdit: boolean;
           <div className="sm:col-span-2"><ScheduleDateTime label="Installation date (Malaysia time)" value={f.scheduled_at} onChange={(v) => setF({ ...f, scheduled_at: v })} kinds={['installation']} excludeOrderId={o.id} /></div>
           <div className="sm:col-span-2"><Field label="Notes"><Textarea rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field></div>
           <div className="sm:col-span-2 rounded-xl bg-foreground/5 p-3">
-            <div className="mb-2 text-xs font-semibold uppercase text-foreground/60">Site location for staff check-in (optional)</div>
+            <div className="mb-2 text-xs font-semibold text-foreground/60">Site location for staff check-in (optional)</div>
             <div className="grid grid-cols-3 gap-2">
               <Field label="Latitude"><Input type="number" step="0.000001" value={f.site_lat ?? ''} onChange={(e) => setF({ ...f, site_lat: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
               <Field label="Longitude"><Input type="number" step="0.000001" value={f.site_lng ?? ''} onChange={(e) => setF({ ...f, site_lng: e.target.value === '' ? null : Number(e.target.value) })} /></Field>
@@ -453,7 +454,7 @@ function InstallationCard({ o, canEdit, onDone }: { o: Detail; canEdit: boolean;
           <Info k="Phone" v={i.contact_phone ? <a className="underline" href={`tel:${i.contact_phone}`}>{i.contact_phone}</a> : '–'} />
           <Info k="Scheduled" v={formatDateTime(i.scheduled_at)} />
           {i.notes && <Info k="Notes" v={i.notes} />}
-          <Info k="Site check-in" v={i.site_lat != null && i.site_lng != null ? <a className="underline" href={`https://www.google.com/maps?q=${i.site_lat},${i.site_lng}`} target="_blank" rel="noreferrer">Set · {i.site_radius_m ?? 50} m ↗</a> : 'Location not set'} />
+          <Info k="Site check-in" v={i.site_lat != null && i.site_lng != null ? <a className="underline" href={`https://www.google.com/maps?q=${i.site_lat},${i.site_lng}`} target="_blank" rel="noreferrer">Set · {i.site_radius_m ?? 50} m <ExternalLinkIcon className="inline size-3.5 align-baseline" /></a> : 'Location not set'} />
         </dl>
       ) : (
         <Empty><EmptyDescription>No installation details yet.</EmptyDescription></Empty>
@@ -483,7 +484,7 @@ function FilesCard({ o, perms, onDone }: { o: Detail; perms: PermissionMap; onDo
             <li key={f.id} className="flex items-center justify-between gap-2 py-2">
               <div className="min-w-0">
                 {urls[f.storage_path] ? (
-                  <a className="truncate font-medium text-blue-700 underline" href={urls[f.storage_path]} target="_blank" rel="noreferrer">Open {f.name} ↗</a>
+                  <a className="truncate font-medium text-blue-700 underline" href={urls[f.storage_path]} target="_blank" rel="noreferrer">Open {f.name} <ExternalLinkIcon className="inline size-3.5 align-baseline" /></a>
                 ) : (
                   <Button variant="link" size="inline" className="truncate" onClick={() => open(f.storage_path)}>{f.name}</Button>
                 )}
@@ -538,7 +539,7 @@ function AssigneesCard({ o, perms, staff, onDone }: { o: Detail; perms: Permissi
           return (
             <div key={j}>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase text-foreground/50">{label[j]}</span>
+                <span className="text-xs font-semibold text-foreground/50">{label[j]}</span>
                 {canAssign(j) && isOpen(o.status) && editing !== j && (
                   <Button variant="link" size="inline" className="text-xs" onClick={() => { setSel(ids); setEditing(j) }}>Change</Button>
                 )}
@@ -634,7 +635,7 @@ function ProductionStepsCard({ o, perms, userId, onDone }: { o: Detail; perms: P
             {o.steps.map((s) => (
               <li key={s.step} className="flex items-center justify-between gap-2">
                 <span className={`flex items-center gap-2 ${s.done_at ? 'text-green-800' : ''}`}>
-                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${s.done_at ? 'bg-green-600 text-white' : 'bg-foreground/10'}`}>{s.done_at ? '✓' : ''}</span>
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${s.done_at ? 'bg-green-600 text-white' : 'bg-foreground/10'}`}>{s.done_at && <CheckIcon className="size-3.5" strokeWidth={3} />}</span>
                   <span className="font-medium">{s.label}</span>
                   {s.started_at && <span className="text-xs text-foreground/50">started {formatDateTime(s.started_at)}</span>}
                   {s.done_at && <span className="text-xs text-foreground/50">done {formatDateTime(s.done_at)}</span>}

@@ -3,6 +3,7 @@
 // Value format is the same as <input type="date">: 'YYYY-MM-DD' or ''.
 
 import { useEffect, useRef, useState } from 'react'
+import { CalendarIcon } from 'lucide-react'
 import { blockedReason } from '../lib/schedule'
 import { useAsync } from '../lib/useAsync'
 import { scheduleSettings } from './ScheduleDateTime'
@@ -80,7 +81,7 @@ export function DatePicker({
         className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-foreground/15 bg-card px-3 py-2 text-left text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/40"
       >
         <span className={`truncate whitespace-nowrap ${value ? '' : 'text-foreground/40'}`}>{value ? fmtPickerDay(value) : placeholder}</span>
-        <span aria-hidden className="text-foreground/50">📅</span>
+        <CalendarIcon aria-hidden className="size-4 shrink-0 text-foreground/50" />
       </button>
       {/* Lets a surrounding <form> enforce `required` without a native date input. */}
       {required && <input tabIndex={-1} aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-0 opacity-0" value={value} required onChange={() => {}} />}

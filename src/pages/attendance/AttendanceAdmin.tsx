@@ -1,5 +1,6 @@
 // Phase 3: Owner attendance screens. The database refuses these calls for anyone else.
 import { DatePicker } from '../../components/DatePicker'
+import { ChevronLeftIcon, ExternalLinkIcon } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -88,13 +89,13 @@ export function TeamToday() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {counts.map(([s, n]) => (
           <div key={s} className={`rounded-2xl p-4 ${s === 'absent' ? 'bg-red-600 text-white' : s === 'late' ? 'bg-brand' : 'bg-card'}`}>
-            <div className="text-3xl font-bold">{n}</div>
+            <div className="text-3xl font-semibold">{n}</div>
             <div className="text-sm">{DAY_STATUS_LABELS[s]}</div>
           </div>
         ))}
         {pending > 0 && (
           <Link to="/attendance/requests" className="rounded-2xl bg-ink p-4 text-white">
-            <div className="text-3xl font-bold text-brand">{pending}</div>
+            <div className="text-3xl font-semibold text-brand">{pending}</div>
             <div className="text-sm">Requests waiting for you</div>
           </Link>
         )}
@@ -104,7 +105,7 @@ export function TeamToday() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase text-foreground/50">
+                <tr className="text-left text-xs text-foreground/50">
                   <th className="py-2">Staff</th>
                   <th>Status</th>
                   <th>Clock in</th>
@@ -301,7 +302,7 @@ export function ReportPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase text-foreground/50">
+                <tr className="text-left text-xs text-foreground/50">
                   <th className="py-2">Staff</th><th>Work days</th><th>Present</th><th>Late</th><th>Absent</th><th>Leave</th><th>Worked</th><th>Extra</th><th>Not verified</th>
                 </tr>
               </thead>
@@ -362,7 +363,7 @@ export function AttendanceSettingsPage() {
           </Button>
           <ErrorBox error={locAct.error} />
           {s.office_lat != null && s.office_lng != null && (
-            <a className="block text-sm underline" href={`https://www.google.com/maps?q=${s.office_lat},${s.office_lng}`} target="_blank" rel="noreferrer">Check this point on Google Maps ↗</a>
+            <a className="block text-sm underline" href={`https://www.google.com/maps?q=${s.office_lat},${s.office_lng}`} target="_blank" rel="noreferrer">Check this point on Google Maps <ExternalLinkIcon className="inline size-3.5 align-baseline" /></a>
           )}
         </div>
       </CardContent></Card>
@@ -412,14 +413,14 @@ export function QrPoster() {
   return (
     <div className="mx-auto max-w-xl space-y-4">
       <div className="flex gap-2 print:hidden">
-        <Link to="/attendance/settings" className="text-sm underline">← Back</Link>
+        <Link to="/attendance/settings" className="inline-flex items-center gap-1 text-sm underline"><ChevronLeftIcon className="size-4" />Back</Link>
         <Button variant="dark" className="ml-auto" onClick={() => window.print()}>Print</Button>
       </div>
       <div className="rounded-3xl border-8 border-ink bg-card p-8 text-center">
-        <div className="text-3xl font-bold">WAN ADVERTISING</div>
+        <div className="text-3xl font-semibold">WAN ADVERTISING</div>
         <div className="text-lg font-semibold text-foreground/70">Employee Attendance</div>
         <div className="mx-auto my-6 w-72 max-w-full [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
-        <div className="text-xl font-bold">Scan in the HUB app to clock in / out</div>
+        <div className="text-xl font-semibold">Scan in the HUB app to clock in / out</div>
         <p className="mt-2 text-sm text-foreground/60">Open HUB › Attendance › Clock In. Do not share photos of this code.</p>
       </div>
     </div>

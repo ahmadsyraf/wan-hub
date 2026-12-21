@@ -3,6 +3,7 @@
 // Colours only warn; any open day can still be chosen.
 
 import { useEffect, useRef, useState } from 'react'
+import { XIcon } from 'lucide-react'
 import { api } from '../data/api'
 import {
   closedReason,
@@ -139,7 +140,7 @@ export function ScheduleDateTime({
 
   return (
     <div className="block" ref={box}>
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-foreground/60">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-foreground/60">{label}</span>
       <div className="relative flex gap-2">
         <button
           type="button"
@@ -173,7 +174,7 @@ export function ScheduleDateTime({
         </select>
         {value && (
           <button type="button" onClick={() => onChange('')} className="px-1 text-sm font-semibold text-foreground/50 hover:text-foreground" aria-label={`Clear ${label}`}>
-            ✕
+            <XIcon className="size-4" />
           </button>
         )}
 
@@ -184,7 +185,7 @@ export function ScheduleDateTime({
               <div className="font-semibold">{new Date(`${first}T00:00:00Z`).toLocaleDateString('en-MY', { timeZone: 'UTC', month: 'long', year: 'numeric' })}</div>
               <button type="button" onClick={() => shiftMonth(1)} className="rounded-lg px-3 py-1 text-lg hover:bg-foreground/5" aria-label="Next month">›</button>
             </div>
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase text-foreground/50">
+            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-foreground/50">
               {WEEKDAYS.map((w) => (
                 <div key={w}>{w}</div>
               ))}
@@ -215,7 +216,7 @@ export function ScheduleDateTime({
                       .filter(Boolean)
                       .join(' ')}
                   >
-                    <span className={d === today ? 'font-bold text-blue-700' : 'font-semibold'}>{Number(d.slice(8))}</span>
+                    <span className={d === today ? 'font-semibold text-blue-700' : 'font-semibold'}>{Number(d.slice(8))}</span>
                     <span className="text-[10px] font-medium">{closed ? closed : counts}</span>
                   </button>
                 )

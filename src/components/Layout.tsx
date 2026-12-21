@@ -8,21 +8,26 @@ import { BUILT_PHASE, visibleNav } from '../lib/nav'
 import { ROLE_LABELS } from '../lib/permissions'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Logo } from '@/components/app'
-import { MoonIcon, SunIcon } from 'lucide-react'
+import { Logo, LogoMark } from '@/components/app'
+import { HouseIcon, LogOutIcon, MoonIcon, PanelLeftCloseIcon, SunIcon, UserIcon } from 'lucide-react'
 import { useTheme } from '../lib/theme'
 
-/** Light/dark switch for the dark sidebar and phone header. */
-function ThemeButton({ label }: { label?: boolean }) {
+/** Light/dark switch: icon only in the phone header, with a label that fades out in the folded sidebar. */
+function ThemeButton({ iconOnly, collapsed }: { iconOnly?: boolean; collapsed?: boolean }) {
   const { dark, toggle } = useTheme()
   const text = dark ? 'Light mode' : 'Dark mode'
+  const Icon = dark ? SunIcon : MoonIcon
   return (
-    <button type="button" onClick={toggle} aria-label={text} title={text} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm text-white/70 hover:bg-white/10">
-      {dark ? <SunIcon className="size-4" /> : <MoonIcon className="size-4" />}
-      {label && text}
+    <button type="button" onClick={toggle} aria-label={text} title={text} className={iconOnly ? 'flex size-11 items-center justify-center rounded-xl text-white/70 transition-colors hover:bg-white/10' : `${railItem} text-white/70 hover:bg-white/10`}>
+      <Icon className="size-5 shrink-0" />
+      {!iconOnly && <span className={railLabel(collapsed)}>{text}</span>}
     </button>
   )
 }
+
+// Sidebar rows keep one layout in both widths so folding only animates the width: the icon stays put and the label fades.
+const railItem = 'flex h-10 w-full items-center gap-3 overflow-hidden rounded-xl px-3.5 text-sm font-medium transition-colors'
+const railLabel = (collapsed?: boolean) => `truncate whitespace-nowrap transition-opacity duration-200 ${collapsed ? 'opacity-0' : 'opacity-100 delay-100'}`
 
 export function DemoBanner() {
   const [ask, setAsk] = useState(false)
@@ -63,80 +68,97 @@ export function Layout() {
   const phase1 = items.filter((i) => i.phase <= BUILT_PHASE)
   const later = items.filter((i) => i.phase > BUILT_PHASE)
 
-  const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? 'bg-brand text-ink' : 'text-white/80 hover:bg-white/10'}`
+  const linkCls = ({ isActive }: { isActive: boolean }) => `${railItem} ${isActive ? 'bg-brand text-ink' : 'text-white/80 hover:bg-white/10'}`
 
   // Bottom bar on phones: up to 4 items.
-  const bottom = [{ to: '/', label: 'Home', icon: '🏠' }, ...phase1.filter((i) => !i.ownerOnly).slice(0, 2), { to: '/profile', label: 'Me', icon: '👤' }]
+  const bottom = [{ to: '/', label: 'Home', icon: HouseIcon }, ...phase1.filter((i) => !i.ownerOnly).slice(0, 2), { to: '/profile', label: 'Me', icon: UserIcon }]
 
   return (
     <div className="flex min-h-screen flex-col">
       <DemoBanner />
       <div className="flex flex-1">
         {/* The demo banner (1.75rem) stays pinned on top, so the sidebar sits below it and fits the rest of the screen: nothing is cut off. */}
-        <aside className={`sticky hidden shrink-0 flex-col bg-ink p-4 transition-[width] md:flex ${collapsed ? 'w-20' : 'w-64'}`} style={{ top: banner, height: `calc(100vh - ${banner})` }}>
-          <div className={`flex items-center ${collapsed ? 'flex-col gap-3' : 'justify-between'}`}>
-            {collapsed ? <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-lg font-bold text-ink">W</div> : <Logo light />}
+        <aside
+          className={`sticky hidden shrink-0 flex-col overflow-hidden bg-ink p-4 transition-[width] duration-300 ease-out motion-reduce:transition-none md:flex ${collapsed ? 'w-20' : 'w-64'}`}
+          style={{ top: banner, height: `calc(100vh - ${banner})` }}
+        >
+          <div className="flex h-10 items-center gap-2">
+            {/* Folded, the logo itself is the button that opens the sidebar again. */}
+            {collapsed ? (
+              <button type="button" onClick={toggle} aria-label="Expand sidebar" aria-expanded={false} title="Expand sidebar" className="ml-1.5 rounded-lg outline-none transition-transform hover:brightness-95 focus-visible:ring-2 focus-visible:ring-white active:scale-95">
+                <LogoMark />
+              </button>
+            ) : (
+              <span className="ml-1.5"><LogoMark /></span>
+            )}
+            <span className={`min-w-0 leading-tight ${railLabel(collapsed)}`}>
+              <span className="block text-sm font-bold text-white">WAN ADVERTISING</span>
+              <span className="block text-[11px] font-medium text-brand">Print &amp; Signs · HUB</span>
+            </span>
             <button
               type="button"
               onClick={toggle}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              aria-expanded={!collapsed}
-              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/70 hover:bg-white/10"
+              aria-label="Collapse sidebar"
+              aria-expanded
+              title="Collapse sidebar"
+              tabIndex={collapsed ? -1 : 0}
+              aria-hidden={collapsed}
+              className={`ml-auto flex size-8 shrink-0 items-center justify-center rounded-lg text-white/70 transition-[opacity,background-color] hover:bg-white/10 ${collapsed ? 'pointer-events-none opacity-0' : 'opacity-100 delay-100'}`}
             >
-              {collapsed ? '»' : '«'}
+              <PanelLeftCloseIcon className="size-[18px]" />
             </button>
           </div>
-          <nav className="mt-6 flex flex-1 flex-col gap-1 overflow-y-auto">
+          <nav className="mt-6 flex flex-1 flex-col gap-1 overflow-y-auto overflow-x-hidden">
             <NavLink to="/" end className={linkCls} title="Home">
-              <span>🏠</span>
-              {!collapsed && 'Home'}
+              <HouseIcon className="size-5 shrink-0" />
+              <span className={railLabel(collapsed)}>Home</span>
             </NavLink>
             {phase1.map((i) => (
               <NavLink key={i.to} to={i.to} className={linkCls} title={i.label}>
-                <span>{i.icon}</span>
-                {!collapsed && i.label}
+                <i.icon className="size-5 shrink-0" />
+                <span className={railLabel(collapsed)}>{i.label}</span>
               </NavLink>
             ))}
-            {later.length > 0 && !collapsed && <div className="mt-4 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">Coming later</div>}
+            {later.length > 0 && <div className={`mt-4 px-3.5 text-xs text-white/40 ${railLabel(collapsed)}`}>Coming later</div>}
             {later.map((i) => (
               <NavLink key={i.to} to={i.to} className={linkCls} title={i.label}>
-                <span className="opacity-60">{i.icon}</span>
-                {!collapsed && <span className="opacity-60">{i.label}</span>}
+                <i.icon className="size-5 shrink-0 opacity-60" />
+                <span className={`opacity-60 ${railLabel(collapsed)}`}>{i.label}</span>
               </NavLink>
             ))}
           </nav>
-          <NavLink to="/profile" title={profile.full_name} className={`mt-4 flex items-center gap-3 rounded-xl bg-white/5 p-3 text-white hover:bg-white/10 ${collapsed ? 'justify-center' : ''}`}>
-            <Avatar userId={profile.id} name={profile.full_name} />
-            {!collapsed && (
-              <div className="min-w-0">
-                <div className="truncate text-sm font-semibold">{profile.full_name}</div>
-                <div className="truncate text-xs text-white/60">
-                  {ROLE_LABELS[profile.role]} · {profile.job_title}
-                </div>
+          <NavLink to="/profile" title={profile.full_name} className="mt-4 flex items-center gap-3 overflow-hidden rounded-xl bg-white/5 p-1.5 text-white transition-colors hover:bg-white/10">
+            <Avatar userId={profile.id} name={profile.full_name} className="shrink-0" />
+            <div className={`min-w-0 ${railLabel(collapsed)}`}>
+              <div className="truncate text-sm font-semibold">{profile.full_name}</div>
+              <div className="truncate text-xs text-white/60">
+                {ROLE_LABELS[profile.role]} · {profile.job_title}
               </div>
-            )}
+            </div>
           </NavLink>
-          <ThemeButton label={!collapsed} />
-          <button
-            aria-label="Sign out"
-            title="Sign out"
-            className={`mt-2 rounded-xl px-3 py-2 text-sm text-white/70 hover:bg-white/10 ${collapsed ? 'text-center' : 'text-left'}`}
-            onClick={async () => {
-              await signOut()
-              nav('/login')
-            }}
-          >
-            {collapsed ? '⎋' : 'Sign out'}
-          </button>
+          <div className="mt-2 flex flex-col gap-1">
+            <ThemeButton collapsed={collapsed} />
+            <button
+              type="button"
+              aria-label="Sign out"
+              title="Sign out"
+              className={`${railItem} text-white/70 hover:bg-white/10`}
+              onClick={async () => {
+                await signOut()
+                nav('/login')
+              }}
+            >
+              <LogOutIcon className="size-5 shrink-0" />
+              <span className={railLabel(collapsed)}>Sign out</span>
+            </button>
+          </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky z-30 flex items-center justify-between bg-ink px-4 py-3 md:hidden" style={{ top: banner }}>
             <Logo light />
             <div className="flex items-center gap-1">
-              <ThemeButton />
+              <ThemeButton iconOnly />
               <NavLink to="/profile" aria-label="My profile">
                 <Avatar userId={profile.id} name={profile.full_name} />
               </NavLink>
@@ -158,7 +180,7 @@ export function Layout() {
           >
             {({ isActive }) => (
               <>
-                <span className={`flex h-7 w-12 items-center justify-center rounded-full text-base ${isActive ? 'bg-brand' : ''}`}>{b.icon}</span>
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${isActive ? 'bg-brand text-ink' : ''}`}><b.icon className="size-5" /></span>
                 {b.label}
               </>
             )}

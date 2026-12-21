@@ -79,7 +79,7 @@ export function CareerCard({ userId, isOwner, role }: { userId: string; isOwner:
 
       {!!history.data?.length && (
         <div className="mt-4">
-          <div className="text-xs font-semibold uppercase text-foreground/50">History</div>
+          <div className="text-xs font-semibold text-foreground/50">History</div>
           <ul className="mt-1 space-y-1 text-sm">
             {[...history.data].sort(newestFirst).map((h) => <li key={h.id}>{dateText(h.effective_date)}: <b>{byId(h.level_id)?.name ?? 'Level'}</b> — {h.reason}{h.approved_by_name ? <span className="text-foreground/50"> ({h.approved_by_name})</span> : null}</li>)}
           </ul>

@@ -36,7 +36,7 @@ export function StaffDashboard() {
       {!data ? <Loading /> : !data.length ? <Empty><EmptyDescription>No staff.</EmptyDescription></Empty> : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
-            <thead><tr className="text-left text-xs uppercase text-foreground/50"><th className="py-2">Name</th><th>Present</th><th>Late</th><th>Absent</th><th>KPI</th><th>Skills below target</th><th>Last review</th><th></th></tr></thead>
+            <thead><tr className="text-left text-xs text-foreground/50"><th className="py-2">Name</th><th>Present</th><th>Late</th><th>Absent</th><th>KPI</th><th>Skills below target</th><th>Last review</th><th></th></tr></thead>
             <tbody className="divide-y divide-foreground/5">
               {data.map(({ id, name, row }) => (
                 <tr key={id}>

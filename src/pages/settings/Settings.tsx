@@ -196,7 +196,7 @@ export function PermissionsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase text-foreground/50">
+              <tr className="text-left text-xs text-foreground/50">
                 <th className="py-2 pr-3">Module</th>
                 {roles.map((r) => <th key={r} className="py-2 pr-3">{ROLE_LABELS[r]}</th>)}
               </tr>
@@ -317,7 +317,7 @@ function DisplayCard({ s, devices, onChange }: { s: DisplaySettings; devices: Di
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label className="min-h-11 gap-3 font-normal"><Switch checked={f.enabled} onCheckedChange={(v) => setF({ ...f, enabled: v })} />Display enabled</Label>
-          <div className="text-xs font-semibold uppercase text-foreground/50">Visible sections</div>
+          <div className="text-xs font-semibold text-foreground/50">Visible sections</div>
           {sections.map((x) => (
             <Label key={x.key} className="min-h-11 gap-3 font-normal"><Switch checked={f.sections.includes(x.key)} onCheckedChange={(v) => setF({ ...f, sections: v ? [...f.sections, x.key] : f.sections.filter((k) => k !== x.key) })} />{x.label}</Label>
           ))}
@@ -369,7 +369,7 @@ function DisplayCard({ s, devices, onChange }: { s: DisplaySettings; devices: Di
             <p>On the TV browser, open this address:</p>
             <div className="break-all rounded-xl bg-foreground/5 p-3 font-mono">{tvHref.startsWith('#') ? window.location.origin + window.location.pathname + tvHref : window.location.origin + tvHref}</div>
             <p>Then type this code within 10 minutes:</p>
-            <div className="text-center font-mono text-5xl font-bold tracking-[0.3em]">{code.code}</div>
+            <div className="text-center font-mono text-5xl font-semibold tracking-[0.3em]">{code.code}</div>
             <p className="text-xs text-foreground/50">The code works once. After pairing, the TV stays connected until you revoke it.</p>
           </div>
         )}
@@ -389,7 +389,7 @@ function ProductionStepsSettings() {
     <Card><CardHeader><CardTitle>Production steps</CardTitle><CardAction>{<span className="text-xs text-foreground/50">Shown as the current step on the Workshop TV</span>}</CardAction></CardHeader><CardContent>
       <ErrorBox error={error ?? act.error} />
       <table className="w-full text-sm">
-        <thead><tr className="text-left text-xs uppercase text-foreground/50"><th className="py-1">Label</th><th className="w-24">Order</th><th className="w-24">Active</th><th className="w-20" /></tr></thead>
+        <thead><tr className="text-left text-xs text-foreground/50"><th className="py-1">Label</th><th className="w-24">Order</th><th className="w-24">Active</th><th className="w-20" /></tr></thead>
         <tbody className="divide-y divide-foreground/5">
           {list.map((r) => {
             const orig = data?.find((d) => d.key === r.key)

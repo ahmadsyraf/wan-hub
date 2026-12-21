@@ -2,6 +2,7 @@
 // Staff: see and download their own payslips once marked paid. The database enforces both (migration 0009).
 // The HUB never calculates KWSP, PERKESO, EIS or PCB and never sends money.
 import { useState } from 'react'
+import { CheckIcon, CopyIcon, XIcon } from 'lucide-react'
 import { useMe } from '../../auth/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
@@ -155,7 +156,7 @@ export function PayrollPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase text-foreground/50">
+                <tr className="text-left text-xs text-foreground/50">
                   <th className="py-2 pr-2" />
                   <th className="py-2 pr-2">Staff</th>
                   <th className="py-2 pr-2" title="From attendance, for reference only">Attendance</th>
@@ -282,7 +283,7 @@ function CopyChip({ label, value }: { label: string; value: string }) {
     <button type="button" onClick={() => void copy()} className="rounded-lg border border-foreground/10 px-2 py-1 text-left text-xs hover:bg-foreground/5" title={`Copy ${label.toLowerCase()}`}>
       <span className="text-foreground/50">{label} </span>
       <span className="font-mono font-semibold">{value}</span>
-      <span className="ml-1 text-foreground/50">{done ? '✓ copied' : '⧉'}</span>
+      <span className="ml-1 inline-flex items-center gap-1 align-middle text-foreground/50">{done ? <><CheckIcon className="size-3.5" />copied</> : <CopyIcon className="size-3.5" />}</span>
     </button>
   )
 }
@@ -307,7 +308,7 @@ function Money({ value, onChange, label }: { value: number; onChange: (n: number
 function Lines({ title, lines, onChange, placeholder }: { title: string; lines: PayLine[]; onChange: (l: PayLine[]) => void; placeholder: string }) {
   return (
     <div>
-      <div className="mb-1 flex items-center justify-between text-xs font-semibold uppercase text-foreground/50">
+      <div className="mb-1 flex items-center justify-between text-xs font-semibold text-foreground/50">
         <span>{title}</span>
         <Button variant="link" size="inline" type="button" onClick={() => onChange([...lines, { label: '', amount: 0 }])}>+ Add</Button>
       </div>
@@ -316,7 +317,7 @@ function Lines({ title, lines, onChange, placeholder }: { title: string; lines: 
         <div key={`${i}-${l.auto ?? ''}-${l.auto ? l.amount : ''}`} className="mb-2 flex gap-2">
           <Input className="flex-1" placeholder={placeholder} value={l.label} onChange={(e) => onChange(lines.map((x, j) => (j === i ? { label: e.target.value, amount: x.amount } : x)))} />
           <div className="w-28"><Money label={`${title} amount`} value={l.amount} onChange={(n) => onChange(lines.map((x, j) => (j === i ? { label: x.label, amount: n } : x)))} /></div>
-          <button type="button" className="px-1 text-foreground/40" aria-label="Remove" onClick={() => onChange(lines.filter((_, j) => j !== i))}>✕</button>
+          <button type="button" className="px-1 text-foreground/40" aria-label="Remove" onClick={() => onChange(lines.filter((_, j) => j !== i))}><XIcon className="size-4" /></button>
         </div>
       ))}
     </div>
@@ -377,7 +378,7 @@ function PayslipEditor({ name, value, att, salary, onClose, onDone }: { name: st
           </div>
         )}
         <div>
-          <div className="mb-1 text-xs font-semibold uppercase text-foreground/50">Statutory (from your accountant or the official tables)</div>
+          <div className="mb-1 text-xs font-semibold text-foreground/50">Statutory (from your accountant or the official tables)</div>
           <div className="grid grid-cols-[1fr_7rem_7rem] items-center gap-2 text-sm">
             <span />
             <span className="text-xs text-foreground/50">Employee</span>
@@ -483,19 +484,19 @@ function PayslipModal({ slip, profile, details, onClose }: { slip: Payslip; prof
           <div className="text-xs text-foreground/60">{[who.job, who.ic && `IC ${who.ic}`, who.bank].filter(Boolean).join(' · ')}</div>
         </div>
         <div>
-          <div className="text-xs font-semibold uppercase text-foreground/50">Earnings</div>
+          <div className="text-xs font-semibold text-foreground/50">Earnings</div>
           {earnings.map((l, i) => <Row key={i} l={l} />)}
           <div className="flex justify-between border-t border-foreground/10 pt-1 font-medium"><span>Gross pay</span><span>{formatRM(slip.gross)}</span></div>
         </div>
         <div>
-          <div className="text-xs font-semibold uppercase text-foreground/50">Deductions</div>
+          <div className="text-xs font-semibold text-foreground/50">Deductions</div>
           {deductions.length ? deductions.map((l, i) => <Row key={i} l={l} />) : <p className="text-foreground/40">None</p>}
           <div className="flex justify-between border-t border-foreground/10 pt-1 font-medium"><span>Total deductions</span><span>{formatRM(slip.total_deductions)}</span></div>
         </div>
         <div className="flex justify-between rounded-xl bg-ink p-3 text-base font-semibold text-white"><span>Net pay</span><span className="text-brand">{formatRM(slip.net)}</span></div>
         {employer.length > 0 && (
           <div className="text-xs text-foreground/60">
-            <div className="font-semibold uppercase text-foreground/50">Paid by the company on top of your salary</div>
+            <div className="font-semibold text-foreground/50">Paid by the company on top of your salary</div>
             {employer.map((l, i) => <Row key={i} l={l} />)}
           </div>
         )}

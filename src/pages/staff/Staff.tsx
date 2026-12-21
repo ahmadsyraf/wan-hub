@@ -109,7 +109,7 @@ function StaffRecord({ userId, isOwner }: { userId: string; isOwner: boolean }) 
         {isOwner && <div className="mb-4"><PhotoEditor userId={p.id} name={p.full_name} /></div>}
         <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
           {[[isIdLogin(p.email) ? 'Login ID' : 'Email', loginLabel(p.email)], ['Phone', p.phone || '–'], ['Access role', ROLE_LABELS[p.role]]].map(([k, v]) => (
-            <div key={k}><dt className="text-xs font-semibold uppercase text-foreground/50">{k}</dt><dd>{v}</dd></div>
+            <div key={k}><dt className="text-xs font-semibold text-foreground/50">{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
       </CardContent></Card>
@@ -117,7 +117,7 @@ function StaffRecord({ userId, isOwner }: { userId: string; isOwner: boolean }) 
       {sum && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {[['Present', sum.present], ['Late', sum.late], ['Absent', sum.absent], ['On leave', sum.on_leave], ['Worked', hoursText(sum.worked_min)]].map(([k, v]) => (
-            <div key={k as string} className="rounded-2xl bg-card p-4"><div className="text-2xl font-bold">{v}</div><div className="text-sm text-foreground/60">{k}</div></div>
+            <div key={k as string} className="rounded-2xl bg-card p-4"><div className="text-2xl font-semibold">{v}</div><div className="text-sm text-foreground/60">{k}</div></div>
           ))}
         </div>
       )}

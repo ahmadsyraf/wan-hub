@@ -1,3 +1,4 @@
+import { CalculatorIcon, ConstructionIcon, ExternalLinkIcon, LockIcon } from 'lucide-react'
 import { useState } from 'react'
 import { PhotoEditor } from '../components/Avatar'
 import { isIdLogin, loginLabel } from '../lib/loginId'
@@ -22,13 +23,13 @@ export function CalculatorPage() {
       <PageHeader title="Price Calculator" subtitle="Banner · Sticker · Board · Signboard" />
       <Card><CardContent>
         <div className="py-10 text-center">
-          <div className="text-5xl">🧮</div>
+          <CalculatorIcon className="mx-auto size-12 text-foreground/40" strokeWidth={1.5} />
           <h2 className="mt-3 text-lg font-semibold">Calculator coming soon</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-foreground/60">
             The existing WAN ADVERTISING calculator will be moved here by the developer, with all current pricing rules unchanged. Until then, use the current calculator.
           </p>
           <a href="https://calculator.wanadvertising.com" target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold">
-            Open current calculator ↗
+            Open current calculator <ExternalLinkIcon className="ml-2 size-4" />
           </a>
         </div>
       </CardContent></Card>
@@ -43,7 +44,7 @@ export function ComingSoon({ path }: { path: string }) {
       <PageHeader title={n?.label ?? 'Coming soon'} />
       <Card><CardContent>
         <div className="py-10 text-center">
-          <div className="text-5xl">{n?.icon ?? '🚧'}</div>
+          {(() => { const Icon = n?.icon ?? ConstructionIcon; return <Icon className="mx-auto size-12 text-foreground/40" strokeWidth={1.5} /> })()}
           <h2 className="mt-3 text-lg font-semibold">Coming in Phase {n?.phase ?? '?'}</h2>
           <p className="mt-1 text-sm text-foreground/60">{n?.description}</p>
         </div>
@@ -56,7 +57,7 @@ export function NoAccess() {
   return (
     <Card><CardContent>
       <div className="py-10 text-center">
-        <div className="text-5xl">🔒</div>
+        <LockIcon className="mx-auto size-12 text-foreground/40" strokeWidth={1.5} />
         <h2 className="mt-3 text-lg font-semibold">No access</h2>
         <p className="mt-1 text-sm text-foreground/60">You don’t have permission to open this page. Ask the Owner if you need access.</p>
         <Link to="/" className="mt-4 inline-block text-sm font-semibold underline">
@@ -106,7 +107,7 @@ export function ProfilePage() {
             ['Job title', p.job_title || '–'],
           ].map(([k, v]) => (
             <div key={k}>
-              <dt className="text-xs font-semibold uppercase text-foreground/50">{k}</dt>
+              <dt className="text-xs font-semibold text-foreground/50">{k}</dt>
               <dd>{v}</dd>
             </div>
           ))}
